@@ -132,7 +132,7 @@ function createMusic(onState) {
     },
   };
 }
-// A Topdeck series' event: no top 8 — its best, the players with at least
+// A live Topdeck series' event: no top 8 — its best, the players with at least
 // this many points ("I migliori").
 const TOPDECK_MIN_POINTS = 6;
 // Watched (the Bacheca's card's ring turns grey): per event / per league.
@@ -408,13 +408,14 @@ function eventSlidesHtml(data, page) {
       <div class="recap-pills" ${at(4)}><span>${winner.wins}-${winner.losses}-${winner.draws} V-S-P</span><span>${winner.points} punti</span></div></section>`);
   }
   if (winner) {
-    // A league's (or standalone) event: its top 8; a Topdeck series': its
-    // best, TOPDECK_MIN_POINTS or more (none: no screen).
+    // A league's (or standalone) event, and any online one: its top 8; a live
+    // Topdeck series': its best, TOPDECK_MIN_POINTS or more (none: no screen)
+    // — online, with many more players, that list ran far too long (user).
     const lineOf = (r) => commanderOf(entryOf.get(r.player?.id));
     // With a top 8 played: its result instead of the (Swiss) points, which
     // wouldn't follow the order (as event.html's Top 8 block).
     const top8Value = ev.top8_after ? (r) => top8Result(r, data.split) : undefined;
-    if (!ev.league?.no_points) slides.push(topEightSlide("La top 8", rows.slice(0, 8), lineOf, top8Value));
+    if (!ev.league?.no_points || ev.is_online) slides.push(topEightSlide("La top 8", rows.slice(0, 8), lineOf, top8Value));
     else {
       const best = rows.filter((r) => r.points >= TOPDECK_MIN_POINTS);
       if (best.length) slides.push(topEightSlide(`I migliori · ${TOPDECK_MIN_POINTS} punti o più`, best, lineOf));
