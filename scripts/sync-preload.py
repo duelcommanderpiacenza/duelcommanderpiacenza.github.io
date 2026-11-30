@@ -107,6 +107,11 @@ def main():
     modules = page_modules()
     # The public pages: those loading the shared shell script.
     pages = sorted(p for p in glob.glob("*.html") if f'src="{SHELL}"' in read(p))
+    # The check (the pre-commit hook's) leaves the mockups out, as
+    # sync-shell.py does: git-ignored, never committed, so an outdated one
+    # mustn't stop a commit. A plain run still updates them.
+    if check:
+        pages = [p for p in pages if not p.startswith("_mockup")]
     changed = [p for p in pages if sync(p, modules, check)]
     if check:
         print("out of date: " + ", ".join(changed) if changed else f"all {len(pages)} pages up to date")
