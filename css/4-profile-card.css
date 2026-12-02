@@ -287,6 +287,78 @@ main.has-hero-accent .pc-help-btn {
   background: color-mix(in srgb, var(--hero-accent-light) 22%, transparent);
 }
 
+/* league.html's events (css/1 "The Bacheca's events"): every row in the
+   hero's colour, whatever the kind (user, 2026-12-02 — an online league's
+   endstep gold too; its logo stays the emblem): the kind's colours
+   redefined (the played cards' fill and hover, the dates, the dashed
+   edges, the emblem), the online next circle solid in it like ours, the
+   raised rows' shadows, "Liste"'s hover, and the circles filled with the
+   page's own (hero-tinted) cream. (The id: to outrank the timeline's
+   per-kind and dark-mode rules.) */
+main.has-hero-accent #league-events {
+  --tl-node-bg: var(--bg-cream-3);
+}
+
+html.app-header main.has-hero-accent #league-events {
+  --tl-node-bg: var(--bg-cream-1);
+}
+
+main.has-hero-accent #league-events .home-ev {
+  --ev-k: var(--hero-accent);
+  --ev-k-deep: var(--hero-accent-deep);
+  --ev-k-on: #fff;
+  --ev-k-tint: color-mix(in srgb, var(--hero-accent) 8%, #f8f5f3);
+  --ev-k-tint-hover: color-mix(in srgb, var(--hero-accent) 12%, #f4f0ee);
+}
+
+:root[data-theme="dark"] main.has-hero-accent #league-events .home-ev {
+  --ev-k-deep: var(--hero-accent-light);
+  --ev-k-tint: color-mix(in oklch, var(--hero-accent) 12%, #1a1819);
+  --ev-k-tint-hover: color-mix(in oklch, var(--hero-accent) 18%, #1a1819);
+}
+
+main.has-hero-accent #league-events .home-ev .home-ev-wm {
+  color: var(--ev-k);
+  opacity: 0.12;
+}
+
+main.has-hero-accent #league-events .home-ev.is-next .home-ev-wm {
+  opacity: 0.17;
+}
+
+:root[data-theme="dark"] main.has-hero-accent #league-events .home-ev .home-ev-wm {
+  color: var(--hero-accent-light);
+  opacity: 0.15;
+}
+
+main.has-hero-accent #league-events .home-ev.is-online.is-next .home-ev-node {
+  background: var(--ev-k);
+}
+
+main.has-hero-accent #league-events .home-ev.is-online.is-next .home-ev-node :is(b, span) {
+  color: var(--ev-k-on);
+}
+
+main.has-hero-accent #league-events .home-ev.is-online.is-next .home-ev-node::before {
+  display: none;
+}
+
+main.has-hero-accent #league-events .home-ev.is-online.is-next .home-ev-node::after {
+  z-index: -1;
+}
+
+:root:not([data-theme="dark"]) main.has-hero-accent #league-events .home-ev.is-future .home-ev-node {
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--hero-accent-deep-2) 10%, transparent);
+}
+
+:root:not([data-theme="dark"]) main.has-hero-accent #league-events .home-ev.is-future:not(.is-next) .home-ev-card {
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--hero-accent-deep-2) 7%, transparent);
+}
+
+:root:not([data-theme="dark"]) main.has-hero-accent #league-events .home-ev .results-menu-btn:is(:hover, [aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--hero-accent) 5%, #fff);
+}
+
 /* The edges of its cards and tiles (the Album's stat tiles…: the shared
    --hairline colours) and Storico partite's match cards — border, hover
    edge and tint — in it too, and commander.html's Giocatori / Storico
