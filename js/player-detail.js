@@ -403,6 +403,17 @@ export async function mount({ signal = new AbortController().signal } = {}) {
     // The league recap is the live league's: not under "Online".
     const syncRecap = () => recapEl.classList.toggle("is-where-hidden", where.value === "online");
 
+    // Obiettivi and Statistiche are live only: under "Online" just the Album
+    // and Storico partite (user, 2026-12-02) — tabs and sections hidden by a
+    // class (css/3), not [hidden], which stands for "nothing to show".
+    const tabsEl = document.querySelector(".player-tabs");
+    function syncSections() {
+      const online = where.value === "online";
+      tabsEl.classList.toggle("is-where-online", online);
+      document.querySelector(".player-lists").classList.toggle("is-where-online", online);
+      if (online && tabsEl.querySelector(":is(#player-tab-ach, #player-tab-stats).is-active")) tabs.select("player-col-album");
+    }
+
     // Bestia nera / Vittima preferita / Vecchia conoscenza (js/player-rivals.js),
     // in the Dove bar's scope; hidden when nobody qualifies.
     function renderRivals() {
@@ -415,12 +426,14 @@ export async function mount({ signal = new AbortController().signal } = {}) {
     renderNumbers();
     renderRivals();
     syncRecap();
+    syncSections();
     where.onChange(() => {
       renderNumbers();
       renderAlbum();
       renderRivals();
       renderHistory();
       syncRecap();
+      syncSections();
     });
 
     // The second (last) round, together: the entries of the events played

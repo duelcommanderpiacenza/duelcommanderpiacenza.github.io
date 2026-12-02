@@ -875,6 +875,15 @@ html.app-header .player-lists :is(.ach-col, .stats-col, .history-col) > h2 {
   display: contents;
 }
 
+/* The Dove bar on "Online" (js/player-detail.js syncSections — user,
+   2026-12-02): Obiettivi and Statistiche, live only, gone with their tabs;
+   the Album and Storico partite stay (side by side from 880px, below). A
+   class, not [hidden] — that one means "nothing to show" and stays. */
+.player-tabs.is-where-online :is(#player-tab-ach, #player-tab-stats),
+.player-lists.is-where-online :is(#player-col-ach, #player-col-stats) {
+  display: none;
+}
+
 @media (max-width: 879px) {
   html:not(.app-header) .player-lists .stats-col {
     order: 1;
@@ -908,6 +917,11 @@ html.app-header .player-lists :is(.ach-col, .stats-col, .history-col) > h2 {
 
   html:not(.app-header) .player-lists:has(.stats-col[hidden]) .ach-col {
     grid-area: 2 / 1 / auto / span 2;
+  }
+
+  /* Under "Online" (below): the Album | Storico partite alone. */
+  html:not(.app-header) .player-lists.is-where-online .history-col {
+    grid-area: 1 / 2;
   }
 
   /* Titles start flush, like .history-col's and .album-col's. */
