@@ -3078,13 +3078,13 @@ html.nav-mobile main[data-page="commanders"] .sk-chart {
 
 /* Comandanti's cards (js/commanders-page.js commanderCardHtml — since
    2026-12-03, user: design A "Arte piena" of _mockup-commanders.html). All
-   the same size: a grid of 16:10 cards — on a computer three a row (two in
-   a narrow window; user, 2026-12-03: the phones' shape, fewer a row; 4:5
+   the same size: a grid of 16:10 cards — on a computer three a row (two
+   under 960px; user, 2026-12-03: the phones' shape, fewer a row; 4:5
    from 190px before), touch screens from 300px —, the commander's art the
    whole card (a
    pair: both side by side, a dark line between), darkening towards the
-   foot where the name, the colours (sorted by pilots, "N piloti" after
-   them) and Metashare / Winrate sit in white; the badges top right. A computer: a card tilts towards the
+   foot where the name, the colours and Piloti / Metashare / Winrate sit in
+   white; the badges top right. A computer: a card tilts towards the
    pointer (--rx / --ry) with a shine following it (--mx / --my). The grid
    fades up as one. Phones (touch, up to 640px): one a row, stacked —
    each slot sticky under the sub-tabs (--cmd-stick, measured by the
@@ -3227,22 +3227,15 @@ html:not(.nav-mobile) .cmd-card:hover .cmd-card-img {
   height: 16px;
 }
 
-/* The colours, and (sorted by pilots) "N piloti" after them. */
+/* The colours, under the name (user, 2026-12-03 — the bottom right corner
+   and the name's line were tried). */
 .cmd-card-meta {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.cmd-card-pilots {
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.18);
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-
-/* Metashare and Winrate side by side: the number over its small label. */
+/* Piloti, Metashare and Winrate side by side: the number over its small label. */
 .cmd-card-stats {
   display: flex;
   flex-wrap: wrap;
@@ -3294,13 +3287,14 @@ html:not(.nav-mobile) .cmd-card:hover .cmd-card-img {
   --trend: #ff6b6e;
 }
 
-/* A computer: always three a row (user, 2026-12-03), two in a narrow
-   window — the placeholder's the same. */
+/* A computer: always three a row (user, 2026-12-03), two in a window under
+   960px (narrower, three cards' three numbers wrap) — the placeholder's the
+   same. */
 html:not(.nav-mobile) :is(.cmd-cards, .sk-cmd-cards) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   html:not(.nav-mobile) :is(.cmd-cards, .sk-cmd-cards) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -101,15 +101,17 @@ const artImg = (name) => {
 // A deck's card (since 2026-12-03, user — design A "Arte piena" of
 // _mockup-commanders.html): its commander's art the whole card (a pair: both
 // arts side by side), the badges top right, then over the art's dark foot
-// the name (a pair: one a line — user), the colours and, always, Metashare
-// and Winrate side by side,
-// each with its trend arrow (user: both on every card, no winrate bar) —
-// sorted by pilots, "N piloti" beside the colours, so the order shows (a
-// third number didn't fit a 190px card on one line). No rank number
-// (user). The whole card a link to the commander's page.
-function commanderCardHtml(r, sort) {
+// the name (a pair: one a line — user), the colours under it (user,
+// 2026-12-03: kept there — the bottom right corner and the name's line
+// tried), then always Piloti, Metashare and Winrate side by side, the same
+// size (user, 2026-12-03 —
+// Piloti a small pill only when sorted by it before), the last two with
+// their trend arrow (no winrate bar — user). No rank number (user). The
+// whole card a link to the commander's page.
+function commanderCardHtml(r) {
   const stat = (value, label, extra = "") => `<span class="cmd-card-stat"${extra}><b>${value}</b><small>${label}</small></span>`;
   const stats = [
+    stat(String(r.pilots), r.pilots === 1 ? "Pilota" : "Piloti"),
     stat(`${r.share.toFixed(1)}%${winrateTrendHtml(r.share, r.shareBefore, true)}`, "Metashare"),
     r.winRate === null
       ? stat("—", "Winrate")
@@ -130,9 +132,7 @@ function commanderCardHtml(r, sort) {
                 ? `<span class="cmd-card-name is-pair"><span>${escapeHtml(r.commander.name)}</span><span>${escapeHtml(r.partner.name)}</span></span>`
                 : `<span class="cmd-card-name">${escapeHtml(r.commander.name)}</span>`
             }
-            <span class="cmd-card-meta">${colorIdentityPips(`${r.commander?.color_identity ?? ""}${r.partner?.color_identity ?? ""}`)}${
-              sort === "pilots" ? `<span class="cmd-card-pilots">${r.pilots} ${r.pilots === 1 ? "pilota" : "piloti"}</span>` : ""
-            }</span>
+            <span class="cmd-card-meta">${colorIdentityPips(`${r.commander?.color_identity ?? ""}${r.partner?.color_identity ?? ""}`)}</span>
             <span class="cmd-card-stats">${stats.join("")}</span>
           </span>
         </a>
@@ -267,7 +267,7 @@ export async function mount({ signal = new AbortController().signal } = {}) {
     // card: an animation's transform would override the tilt / the stack's).
     const sort = sortSelect.value in SORTERS ? sortSelect.value : "metashare";
     const rows = [...filtered].sort((a, b) => SORTERS[sort](a, b) || a.name.localeCompare(b.name));
-    return `<div class="cmd-cards${animate ? "" : " no-entrance-anim"}">${rows.map((r) => commanderCardHtml(r, sort)).join("")}</div>`;
+    return `<div class="cmd-cards${animate ? "" : " no-entrance-anim"}">${rows.map((r) => commanderCardHtml(r)).join("")}</div>`;
   }
 
   // Only touches the list, not the chart — search/sort never change the

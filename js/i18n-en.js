@@ -138,6 +138,7 @@
     "mazzi": "decks",
     "mazzo": "deck",
     "Piloti": "Pilots",
+    "Pilota": "Pilot",
     "Giocato": "Played",
     "Metashare": "Metashare",
     "Winrate": "Winrate",
