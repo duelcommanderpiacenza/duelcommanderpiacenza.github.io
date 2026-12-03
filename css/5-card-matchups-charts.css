@@ -3053,15 +3053,15 @@ html.nav-mobile main[data-page="commanders"] .sk-chart {
 }
 
 /* Its placeholder's cards (.sk-page.is-commanders): the cards' grid, the
-   same sizes — on phones one a row, 16:10, three shown. */
+   same sizes — 16:10, from 300px; on phones one a row, three shown. */
 .sk-cmd-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 14px;
 }
 
 .sk-cmd-cards .sk {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 16 / 10;
   border-radius: 20px;
 }
 
@@ -3071,10 +3071,6 @@ html.nav-mobile main[data-page="commanders"] .sk-chart {
     gap: 12px;
   }
 
-  html.nav-mobile .sk-cmd-cards .sk {
-    aspect-ratio: 16 / 10;
-  }
-
   html.nav-mobile .sk-cmd-cards .sk:nth-child(n + 4) {
     display: none;
   }
@@ -3082,17 +3078,20 @@ html.nav-mobile main[data-page="commanders"] .sk-chart {
 
 /* Comandanti's cards (js/commanders-page.js commanderCardHtml — since
    2026-12-03, user: design A "Arte piena" of _mockup-commanders.html). All
-   the same size: a grid of 4:5 cards, the commander's art the whole card (a
+   the same size: a grid of 16:10 cards — on a computer three a row (two in
+   a narrow window; user, 2026-12-03: the phones' shape, fewer a row; 4:5
+   from 190px before), touch screens from 300px —, the commander's art the
+   whole card (a
    pair: both side by side, a dark line between), darkening towards the
    foot where the name, the colours (sorted by pilots, "N piloti" after
    them) and Metashare / Winrate sit in white; the badges top right. A computer: a card tilts towards the
    pointer (--rx / --ry) with a shine following it (--mx / --my). The grid
-   fades up as one. Phones (touch, up to 640px): one a row, 16:10, stacked —
+   fades up as one. Phones (touch, up to 640px): one a row, stacked —
    each slot sticky under the sub-tabs (--cmd-stick, measured by the
    script, which also shrinks and darkens the covered cards). */
 .cmd-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 14px;
   animation: entrance-fade-up 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -3106,7 +3105,7 @@ html.nav-mobile main[data-page="commanders"] .sk-chart {
   isolation: isolate;
   display: block;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 16 / 10;
   border-radius: 20px;
   background: linear-gradient(135deg, #3a2a2c, #1b1415);
   color: #fff;
@@ -3202,7 +3201,7 @@ html:not(.nav-mobile) .cmd-card:hover .cmd-card-img {
 .cmd-card-name {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   font-weight: 800;
   line-height: 1.15;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
@@ -3247,7 +3246,7 @@ html:not(.nav-mobile) .cmd-card:hover .cmd-card-img {
 .cmd-card-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 4px 22px;
   margin-top: 2px;
 }
 
@@ -3259,7 +3258,7 @@ html:not(.nav-mobile) .cmd-card:hover .cmd-card-img {
 .cmd-card-stat b {
   position: relative;
   justify-self: start;
-  font-size: 1.25rem;
+  font-size: 1.55rem;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -3295,6 +3294,18 @@ html:not(.nav-mobile) .cmd-card:hover .cmd-card-img {
   --trend: #ff6b6e;
 }
 
+/* A computer: always three a row (user, 2026-12-03), two in a narrow
+   window — the placeholder's the same. */
+html:not(.nav-mobile) :is(.cmd-cards, .sk-cmd-cards) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 760px) {
+  html:not(.nav-mobile) :is(.cmd-cards, .sk-cmd-cards) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 640px) {
   html.nav-mobile .cmd-cards {
     grid-template-columns: minmax(0, 1fr);
@@ -3302,7 +3313,6 @@ html:not(.nav-mobile) .cmd-card:hover .cmd-card-img {
   }
 
   html.nav-mobile .cmd-card {
-    aspect-ratio: 16 / 10;
     transform-origin: 50% 0;
     transition: none;
   }
@@ -3310,18 +3320,6 @@ html:not(.nav-mobile) .cmd-card:hover .cmd-card-img {
   html.nav-mobile .cmd-card-slot {
     position: sticky;
     top: var(--cmd-stick, 72px);
-  }
-
-  html.nav-mobile .cmd-card-name {
-    font-size: 1.1rem;
-  }
-
-  html.nav-mobile .cmd-card-stats {
-    gap: 4px 22px;
-  }
-
-  html.nav-mobile .cmd-card-stat b {
-    font-size: 1.55rem;
   }
 }
 
