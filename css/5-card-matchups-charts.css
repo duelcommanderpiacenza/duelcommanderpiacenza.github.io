@@ -3030,6 +3030,93 @@ html.nav-mobile .chart-carousel-arrow {
   transform: scale(1.25);
 }
 
+/* Comandanti and Archetipi on a computer (since 2026-12-03, user — option
+   A1 of _mockup-chart-nav.html): no ‹ • • › line under the charts. The
+   arrows float on the row's left and right edges at mid-height, half over
+   the cards, see-through (40%) until pointed at or focused — then solid;
+   at an end its arrow is gone. The dots, smaller, centred in the strip
+   under the cards (the row's bottom padding, there for their shadows). */
+/* The row and the controls in one grid cell, as tall as the row — not the
+   box's own min-height (#commanders-chart's 300px, for its placeholder),
+   which would put the dots and the arrows' middle lower than the cards'. */
+html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) {
+  display: grid;
+  align-content: start;
+}
+
+html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) > .chart-carousel-nav:not([hidden]) {
+  position: relative;
+  display: block;
+  align-self: stretch;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-arrow {
+  position: absolute;
+  /* The cards' middle (the row's 8px top / 24px bottom padding left out —
+     measured: 4px more than their difference's half). */
+  top: calc(50% - 12px);
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--hairline);
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(40, 24, 26, 0.16);
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+
+html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-arrow[data-dir="-1"] {
+  left: -14px;
+}
+
+html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-arrow[data-dir="1"] {
+  right: -14px;
+}
+
+html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-arrow:not(:disabled) {
+  opacity: 0.4;
+  transition: opacity 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-arrow:not(:disabled):is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+:root[data-theme="dark"]:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-arrow {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #2a2023;
+}
+
+html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-dots {
+  position: absolute;
+  /* Centred in the row's 24px bottom strip (6px dots). */
+  bottom: 9px;
+  left: 50%;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+
+html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-dot {
+  width: 6px;
+  height: 6px;
+}
+
 /* Reserves roughly the final chart-row height for the loading placeholder,
    so the filters (and everything below) don't visibly jump down once the
    async chart data actually arrives and replaces it — Archetipi's rendered
