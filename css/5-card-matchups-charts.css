@@ -4460,6 +4460,26 @@ html.nav-mobile .social-chip {
   grid-template-columns: 136px 1fr 48px;
 }
 
+/* The short lists (.bar-chart-body-spacious — Comandanti's colours,
+   Archetipi's charts): every row on one grid (subgrid), the label column as
+   wide as the longest label and the value column as its numbers, the bars
+   all the rest, aligned and starting right after the names (user,
+   2026-12-03: the fixed 136px / 52px columns above left a wide gap after
+   short names like "Blu", and short bars, on phones most of all). The rows
+   still spread over the card's height (align-content). */
+.bar-chart-body-spacious {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-content: space-evenly;
+  justify-content: normal;
+  gap: 12px 10px;
+}
+
+.bar-chart-body-spacious > .bar-chart-row {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
 /* Room for a mana symbol's 1px ring (css/3 .bar-chart-icon .mana-symbol),
    which the label's own clipping (for its "…") would cut. */
 .bar-chart-label:has(.bar-chart-icon) {

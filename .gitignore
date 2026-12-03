@@ -8,3 +8,5 @@
 *.aab
 signing-key-info.txt
 _mockup*
+# Recap videos (scripts/recap-video.py).
+recap-videos/
