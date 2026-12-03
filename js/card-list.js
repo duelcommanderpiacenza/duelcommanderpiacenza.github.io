@@ -160,12 +160,18 @@ export function initCardStack(listEl, signal, { darken = "filter" } = {}) {
     // Reads: the top card, followed from where it was (a fast flick: a few
     // steps more, this frame only). A released card's place is its own, in
     // the flow — above the line, as if stuck.
-    const stuck = (i) => slots[i].getBoundingClientRect().top <= stick + 0.5;
+    // Where a stuck card is on screen: the line, moved with the list while
+    // its entrance still slides it (entrance-fade-up's translateY — the
+    // stuck cards a few px lower then, not seen as stuck).
+    const grid = slots[0].parentElement;
+    const transform = grid ? getComputedStyle(grid).transform : "none";
+    const line = stick + (transform && transform !== "none" ? new DOMMatrixReadOnly(transform).m42 : 0);
+    const stuck = (i) => slots[i].getBoundingClientRect().top <= line + 0.5;
     if (top >= slots.length) top = slots.length - 1;
     while (top + 1 < slots.length && stuck(top + 1)) top += 1;
     while (top > 0 && !stuck(top)) top -= 1;
     const next = top + 1 < slots.length ? slots[top + 1].getBoundingClientRect().top : Infinity;
-    const cover = Math.max(0, Math.min(1, 1 - (next - stick) / (slots[top].offsetHeight || 1)));
+    const cover = Math.max(0, Math.min(1, 1 - (next - line) / (slots[top].offsetHeight || 1)));
 
     // Writes: the cards before the top one released, those after it (back
     // above the line, scrolling up) sticky again; the top one shrunk and
@@ -190,10 +196,33 @@ export function initCardStack(listEl, signal, { darken = "filter" } = {}) {
   const schedule = () => {
     if (!raf) raf = requestAnimationFrame(update);
   };
+  // Every frame for SETTLE_MS: after the list is drawn and after the router
+  // puts the scroll back (going back to the list) the cards only reach their
+  // places once the page's transition and the list's entrance are over —
+  // with no scroll then, the pile stayed as it was: back to a card 30 down,
+  // every card above it stuck at the top, visible, their arts fading in one
+  // over another — seconds of flicker (user, 2026-12-04).
+  const SETTLE_MS = 1200;
+  let settleUntil = 0;
+  const settle = () => {
+    const loop = !settleUntil;
+    settleUntil = performance.now() + SETTLE_MS;
+    if (!loop) return;
+    const step = () => {
+      if (signal.aborted || performance.now() > settleUntil) {
+        settleUntil = 0;
+        return;
+      }
+      update();
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
   if (touch) {
     addEventListener("scroll", schedule, { passive: true, signal });
     addEventListener("resize", schedule, { signal });
     media.addEventListener("change", schedule, { signal });
+    document.addEventListener("app:scroll-restored", settle, { signal });
   }
-  return { update: schedule };
+  return { update: () => (touch ? settle() : schedule()) };
 }
