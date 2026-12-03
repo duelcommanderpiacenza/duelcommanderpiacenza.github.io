@@ -1,10 +1,7 @@
 import { Commanders, Events, Leagues } from "./db.js";
-import { computeGroupedStats, computeColorShares } from "./stats.js";
+import { computeGroupedStats } from "./stats.js";
 import { matchWinRate } from "./leaderboard.js";
 import { initScopeFilter } from "./scope-filter.js";
-import { renderPieChart, renderBarChart, MTG_COLOR_CHART } from "./metagame-chart.js";
-import { initChartCarousel } from "./chart-carousel.js";
-import { attachHoverTooltips, fullTextIfTruncated } from "./floating-tooltip.js";
 import {
   colorIdentityPips,
   commanderBadgesHtml,
@@ -20,27 +17,12 @@ import { initWhereFilter } from "./where-filter.js";
 import { savedMetaFilters, rememberMetaFilters, prefetchMetaResults, metaResults } from "./meta-filters.js";
 import { winrateTrendHtml, latestPresence } from "./history-list.js";
 import { initBackToTop } from "./back-to-top.js";
-import { manaSymbol } from "./mana-icons.js";
-
-// Both charts are built from the *current filter's* data only (league /
-// event / date): Metashare = its 6 most played commanders + "Altri",
-// Winrate = its 7 highest winrates (touch screens: 5 and 6). Colors are assigned per render in that
-// same order — the pie's commanders first, then any extra ones only the
-// winrate chart shows — so a commander has the same color in both charts.
-// Up to 6 + 7 distinct commanders, hence 13 hues; grey is only "Altri".
-// Touch screens one line fewer in each (the charts' carousel a bit shorter).
-const SHORTER = document.documentElement.classList.contains("nav-mobile") ? 1 : 0;
-const PIE_TOP_COUNT = 6 - SHORTER;
-const WINRATE_TOP_COUNT = 7 - SHORTER;
-const CHART_COLORS = [
-  "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300",
-  "#8e5bd6", "#d6455d", "#00a3a3", "#b07b24", "#5c6bc0", "#c2185b", "#6d8f00",
-];
-const OTHER_COLOR = "#9a9a94";
 
 // Entries + matches of the events in scope (js/meta-filters.js metaResults):
-// slim, no player embeds — only the commanders (the colours chart).
-const RESULTS_OPTIONS = { commanders: true };
+// slim, no embeds — the cards' commanders (names, colours) come from
+// Commanders.list() (the colours chart's commander embed went with the
+// charts, 2026-12-03).
+const RESULTS_OPTIONS = {};
 
 // A winrate counts (the Winrate chart, sorting by winrate) only with a real
 // sample: at least this share of the matches the most played commander has
@@ -119,7 +101,6 @@ function commanderCardHtml(r) {
 // (data-page), on first load and after each in-app navigation; `signal`
 // aborts when the page is left.
 export async function mount({ signal = new AbortController().signal } = {}) {
-  const chartEl = document.getElementById("commanders-chart");
   const tableEl = document.getElementById("commanders-table");
   const leagueSelect = document.getElementById("commanders-league-filter");
   const eventSelect = document.getElementById("commanders-event-filter");
@@ -150,17 +131,10 @@ export async function mount({ signal = new AbortController().signal } = {}) {
   // A long list: a round button back to the top once scrolled down.
   initBackToTop({ signal });
 
-  // A commander's full name for a label cut off with an ellipsis — the
-  // Winrate bars' and the Metashare legend's (phones: beside the ring) — on
-  // hover, or a tap on touch screens. Delegated on chartEl, which survives
-  // re-renders.
-  attachHoverTooltips(chartEl, ".bar-chart-label, .pie-legend-label", fullTextIfTruncated, { signal });
-
   let allCommanders = [];
   let eventDateById = new Map();
   let lastScopeEventIds = [];
   let lastRows = [];
-  let lastChartHtml = "";
   // The filters' leagues and events (js/scope-filter.js), loaded with the rest.
   let allLeagues = [];
   let allEvents = [];
@@ -174,7 +148,7 @@ export async function mount({ signal = new AbortController().signal } = {}) {
     // The Dove bar only when there are both live and online events.
     where.setEvents(events);
   } catch (err) {
-    showError(chartEl, err);
+    showError(tableEl, err);
     hidePageLoading(signal);
     return;
   }
@@ -240,10 +214,8 @@ export async function mount({ signal = new AbortController().signal } = {}) {
     return `<div class="cmd-cards${animate ? "" : " no-entrance-anim"}">${rows.map((r) => commanderCardHtml(r)).join("")}</div>`;
   }
 
-  // Only touches the list, not the chart — search/sort never change the
-  // chart's own content (that's keyed off the scope/date filters only), so
-  // re-setting chartEl.innerHTML here too would just replay its entrance
-  // animation for no reason on every keystroke.
+  // The list only: a search keystroke redraws it without its entrance
+  // (animate false), a sort or a colour with it.
   function renderTable(animate = true) {
     tableEl.innerHTML = renderTableSection(animate);
     fillArts();
@@ -298,8 +270,7 @@ export async function mount({ signal = new AbortController().signal } = {}) {
   const stack = initCardStack(tableEl, signal);
 
   async function render(eventIds) {
-    chartEl.innerHTML = '<p class="page-loading">Caricamento...</p>';
-    tableEl.innerHTML = "";
+    tableEl.innerHTML = '<p class="page-loading">Caricamento...</p>';
     try {
       const eventsData = await metaResults(resultsPrefetch, eventIds, eventDateById, RESULTS_OPTIONS);
       const commandersById = new Map(allCommanders.map((c) => [c.id, c]));
@@ -411,87 +382,9 @@ export async function mount({ signal = new AbortController().signal } = {}) {
       const listMin = minPlayed(lastRows);
       for (const r of lastRows) r.enough = r.played >= listMin;
 
-      // The charts, unlike the table, don't split a commander by its
-      // partner/background: "Thrasios / Tymna" and "Thrasios / Vial Smasher"
-      // are one Thrasios slice/bar — grouped by the primary commander alone,
-      // each with its own combined entries/winrate across every partner it
-      // was played with. Only commanders actually played in this scope.
-      const commanderRows = computeGroupedStats(
-        eventsData,
-        (e) => e.commander_id,
-        (e) => ({ commanderId: e.commander_id })
-      )
-        .filter((s) => s.entries > 0)
-        .map((s) => ({
-          commanderId: s.commanderId,
-          name: commandersById.get(s.commanderId)?.name ?? "—",
-          entries: s.entries,
-          played: s.played,
-          share: totalEntries > 0 ? (s.entries / totalEntries) * 100 : 0,
-          winRate: s.winRate,
-        }));
-
-      // Colors handed out in chart order (see CHART_COLORS above).
-      const colorByCommanderId = new Map();
-      const colorFor = (id) => {
-        if (!colorByCommanderId.has(id)) {
-          colorByCommanderId.set(id, CHART_COLORS[colorByCommanderId.size] ?? OTHER_COLOR);
-        }
-        return colorByCommanderId.get(id);
-      };
-
-      // Metashare: this scope's most played, then "Altri" for everyone else.
-      const byUsage = [...commanderRows].sort((a, b) => b.entries - a.entries || a.name.localeCompare(b.name));
-      const chartRows = byUsage
-        .slice(0, PIE_TOP_COUNT)
-        .map((r) => ({ label: r.name, share: r.share, color: colorFor(r.commanderId) }));
-      const otherShare = byUsage.slice(PIE_TOP_COUNT).reduce((sum, r) => sum + r.share, 0);
-      if (otherShare > 0) chartRows.push({ label: "Altri", share: otherShare, color: OTHER_COLOR });
-
-      // Winrate: this scope's highest winrates — each bar that commander's
-      // own winrate (0-100, independent of every other bar), not a share of
-      // total wins. Ties go to whoever played more matches (a bigger sample
-      // at the same rate), then alphabetically. A commander with no match
-      // played in scope (only a bye/drop) has no winrate and is left out —
-      // and so is one with too few matches for it to count
-      // (MIN_PLAYED_RATIO).
-      const chartMin = minPlayed(commanderRows);
-      const winsChartRows = commanderRows
-        .filter((r) => r.winRate !== null && r.played >= chartMin)
-        .sort((a, b) => b.winRate - a.winRate || b.played - a.played || a.name.localeCompare(b.name))
-        .slice(0, WINRATE_TOP_COUNT)
-        .map((r) => ({ label: r.name, value: r.winRate, color: colorFor(r.commanderId) }));
-
-      // Colori più giocati: share of entries whose deck plays each single
-      // color (see computeColorShares — a multicolor deck counts toward
-      // each of its colors). Colorless only shows up once someone actually
-      // played a colorless deck in this scope.
-      const colorRows =
-        totalEntries === 0
-          ? []
-          : computeColorShares(eventsData)
-              .filter((c) => c.color !== "C" || c.entries > 0)
-              .map((c) => ({
-                label: MTG_COLOR_CHART[c.color].label,
-                value: c.share,
-                color: MTG_COLOR_CHART[c.color].color,
-                icon: manaSymbol(c.color),
-              }))
-              .sort((a, b) => b.value - a.value);
-
-      lastChartHtml = `
-        <div class="chart-grid">
-          ${renderPieChart(chartRows, "Nessun dato per il grafico.", "Metashare")}
-          ${renderBarChart(winsChartRows, "Nessun dato per il grafico.", "Winrate", {
-            note: `min. ${chartMin} ${chartMin === 1 ? "partita" : "partite"}`,
-          })}
-          ${renderBarChart(colorRows, "Nessun dato per il grafico.", "Colori più giocati", { spacious: true })}
-        </div>`;
-      chartEl.innerHTML = lastChartHtml;
-      initChartCarousel(chartEl);
       renderTable();
     } catch (err) {
-      showError(chartEl, err);
+      showError(tableEl, err);
     } finally {
       hidePageLoading(signal);
     }

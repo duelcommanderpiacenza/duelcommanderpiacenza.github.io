@@ -3030,26 +3030,26 @@ html.nav-mobile .chart-carousel-arrow {
   transform: scale(1.25);
 }
 
-/* Comandanti and Archetipi on a computer (since 2026-12-03, user — option
+/* Archetipi on a computer (since 2026-12-03, user — option
    A1 of _mockup-chart-nav.html): no ‹ • • › line under the charts. The
    arrows float on the row's left and right edges at mid-height, half over
    the cards, see-through (40%) until pointed at or focused — then solid;
    at an end its arrow is gone. The dots, smaller, centred in the strip
    under the cards (the row's bottom padding, there for their shadows). */
 /* The row and the controls in one grid cell, as tall as the row — not the
-   box's own min-height (#commanders-chart's 300px, for its placeholder),
+   box's own min-height (for its placeholder),
    which would put the dots and the arrows' middle lower than the cards'. */
-html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) {
+html:not(.nav-mobile) #archetypes-chart {
   display: grid;
   align-content: start;
 }
 
-html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) > * {
+html:not(.nav-mobile) #archetypes-chart > * {
   grid-area: 1 / 1;
   min-width: 0;
 }
 
-html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) > .chart-carousel-nav:not([hidden]) {
+html:not(.nav-mobile) #archetypes-chart > .chart-carousel-nav:not([hidden]) {
   position: relative;
   display: block;
   align-self: stretch;
@@ -3062,7 +3062,7 @@ html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) > .chart-carouse
   pointer-events: none;
 }
 
-html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-arrow {
+html:not(.nav-mobile) #archetypes-chart .chart-carousel-arrow {
   position: absolute;
   /* The cards' middle (the row's 8px top / 24px bottom padding left out —
      measured: 4px more than their difference's half). */
@@ -3076,34 +3076,34 @@ html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-
   pointer-events: auto;
 }
 
-html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-arrow[data-dir="-1"] {
+html:not(.nav-mobile) #archetypes-chart .chart-carousel-arrow[data-dir="-1"] {
   left: -14px;
 }
 
-html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-arrow[data-dir="1"] {
+html:not(.nav-mobile) #archetypes-chart .chart-carousel-arrow[data-dir="1"] {
   right: -14px;
 }
 
-html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-arrow:not(:disabled) {
+html:not(.nav-mobile) #archetypes-chart .chart-carousel-arrow:not(:disabled) {
   opacity: 0.4;
   transition: opacity 150ms ease, background 150ms ease, border-color 150ms ease;
 }
 
-html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-arrow:not(:disabled):is(:hover, :focus-visible) {
+html:not(.nav-mobile) #archetypes-chart .chart-carousel-arrow:not(:disabled):is(:hover, :focus-visible) {
   opacity: 1;
 }
 
-html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-arrow:disabled {
+html:not(.nav-mobile) #archetypes-chart .chart-carousel-arrow:disabled {
   opacity: 0;
   pointer-events: none;
 }
 
-:root[data-theme="dark"]:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-arrow {
+:root[data-theme="dark"]:not(.nav-mobile) #archetypes-chart .chart-carousel-arrow {
   border-color: rgba(255, 255, 255, 0.14);
   background: #2a2023;
 }
 
-html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-dots {
+html:not(.nav-mobile) #archetypes-chart .chart-carousel-dots {
   position: absolute;
   /* Centred in the row's 24px bottom strip (6px dots). */
   bottom: 9px;
@@ -3112,31 +3112,9 @@ html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-
   transform: translateX(-50%);
 }
 
-html:not(.nav-mobile) :is(#commanders-chart, #archetypes-chart) .chart-carousel-dot {
+html:not(.nav-mobile) #archetypes-chart .chart-carousel-dot {
   width: 6px;
   height: 6px;
-}
-
-/* Reserves roughly the final chart-row height for the loading placeholder,
-   so the filters (and everything below) don't visibly jump down once the
-   async chart data actually arrives and replaces it — Archetipi's rendered
-   charts settle noticeably shorter than Comandanti's. */
-#commanders-chart {
-  min-height: 300px;
-}
-
-/* Touch screens: its charts a line shorter (js/commanders-page.js), the
-   room kept for them — and their loading placeholder — to match, so the
-   list sits right under them. */
-html.nav-mobile #commanders-chart {
-  min-height: 247px;
-}
-
-/* (Measured: the placeholder starts 16px lower and has the 14px gap of
-   .sk-page under it, so 30px less than the room above — its search bar
-   then where the loaded line is.) */
-html.nav-mobile main[data-page="commanders"] .sk-chart {
-  height: 217px;
 }
 
 /* Its placeholder's cards (.sk-page.is-commanders): the cards' grid, the
@@ -3607,36 +3585,36 @@ html:not(.nav-mobile) .pl-pc:hover .pc-frame {
    instead of under it — the ring card was the carousel's tallest, setting
    every slide's height. Long names cut with "…". */
 @container (max-width: 559px) {
-  :is(#commanders-chart, #archetypes-chart) .pie-chart-body {
+  #archetypes-chart .pie-chart-body {
     flex-wrap: nowrap;
     gap: 16px;
   }
 
-  :is(#commanders-chart, #archetypes-chart) .pie-chart {
+  #archetypes-chart .pie-chart {
     width: 112px;
     height: 112px;
   }
 
-  :is(#commanders-chart, #archetypes-chart) .pie-legend {
+  #archetypes-chart .pie-legend {
     flex: 1;
     min-width: 0;
     gap: 8px;
   }
 
-  :is(#commanders-chart, #archetypes-chart) .pie-legend-item {
+  #archetypes-chart .pie-legend-item {
     min-width: 0;
     gap: 6px;
     font-size: 0.82rem;
   }
 
-  :is(#commanders-chart, #archetypes-chart) .pie-legend-label {
+  #archetypes-chart .pie-legend-label {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  :is(#commanders-chart, #archetypes-chart) .pie-legend-swatch {
+  #archetypes-chart .pie-legend-swatch {
     width: 12px;
     height: 12px;
   }
@@ -3647,11 +3625,11 @@ html:not(.nav-mobile) .pl-pc:hover .pc-frame {
    chart, Winrate, sets every slide's height) — and the dots closer under
    them (about 8px, up into the row's bottom padding, which keeps the
    cards' shadows: the dots drawn over its faint end). */
-html.nav-mobile :is(#commanders-chart, #archetypes-chart) .chart-grid > .pie-chart-wrap > .pie-chart-title {
+html.nav-mobile #archetypes-chart .chart-grid > .pie-chart-wrap > .pie-chart-title {
   margin-bottom: 6px;
 }
 
-html.nav-mobile :is(#commanders-chart, #archetypes-chart) .chart-carousel-nav {
+html.nav-mobile #archetypes-chart .chart-carousel-nav {
   margin-top: -16px;
 }
 
@@ -4645,7 +4623,7 @@ html.nav-mobile .social-chip {
 }
 
 @container (max-width: 559px) {
-  :is(#commanders-chart, #archetypes-chart) .pie-legend-swatch.has-icon {
+  #archetypes-chart .pie-legend-swatch.has-icon {
     width: 18px;
     height: 18px;
   }
