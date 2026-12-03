@@ -1237,6 +1237,12 @@ html.nav-mobile .pc-cancel-btn svg {
      there absorbs the difference automatically), not the row's overall
      width, since the search field is the one with room to spare. */
   width: 220px;
+  /* Fades up with the search box beside it (css/3 input[type="search"]'s
+     entrance — it had none: user, 2026-12-03). Backwards only, not both:
+     once played nothing of it stays (an animation kept in effect makes a
+     stacking context, which would cap its menu's z-index under the cards
+     below — "General rule" in CLAUDE.md). Paused while loading (css/1). */
+  animation: entrance-fade-up 380ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 /* Comandanti / Giocatori (user, 2026-11-04): no "Cerca" / "Ordina per"
@@ -1257,55 +1263,37 @@ html.nav-mobile .pc-cancel-btn svg {
   background: #ff8a8d;
 }
 
-/* Their loading placeholder's search bar: the line's height, no labels
-   (the 41px boxes, measured with the gap under it). */
-main:is([data-page="commanders"], [data-page="players"]) .sk-search {
-  height: 43px;
-}
-
-/* Giocatori's placeholder (players.html .is-players — measured against the
-   loaded page, 2026-11-19): no Dove bar (since 2026-12-03 in the filters'
-   panel, closed to start with); the search beside the
-   sort menu (41px, 12px corners —
-   the menu 220px wide, 140px on phones) 16px under it; the player rows 16px
-   under that, 8px apart, 2px in from the sides, 14px corners — 59px tall,
-   about 101px on phones (their numbers on a second line). */
-.sk-page.is-players {
+/* Giocatori's and Comandanti's placeholders (.is-players / .is-commanders —
+   measured against the loaded pages, 2026-12-03): the search beside the
+   sort menu (41px, 12px corners — the menu 220px wide, 140px on phones),
+   then the cards' grid 14px under them, where the loaded ones are (the
+   cards' own rules: css/5 "Comandanti's cards"). */
+.sk-page:is(.is-players, .is-commanders) {
   gap: 8px;
 }
 
-.sk-page.is-players .sk-search-line {
+.sk-page:is(.is-players, .is-commanders) .sk-search-line {
   display: flex;
   gap: 10px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
-.sk-page.is-players .sk-search-line .sk {
+.sk-page:is(.is-players, .is-commanders) .sk-search-line .sk {
   height: 41px;
   border-radius: 12px;
 }
 
-.sk-page.is-players .sk-search-line .sk-search {
+.sk-page:is(.is-players, .is-commanders) .sk-search-line .sk-search {
   flex: 1;
 }
 
-.sk-page.is-players .sk-sort {
+.sk-page:is(.is-players, .is-commanders) .sk-sort {
   flex: 0 0 220px;
 }
 
-.sk-page.is-players .sk-row {
-  height: 59px;
-  margin-inline: 2px;
-  border-radius: 14px;
-}
-
 @media (max-width: 640px) {
-  .sk-page.is-players .sk-sort {
+  .sk-page:is(.is-players, .is-commanders) .sk-sort {
     flex-basis: 140px;
-  }
-
-  .sk-page.is-players .sk-row {
-    height: 101px;
   }
 }
 

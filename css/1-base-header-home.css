@@ -1499,7 +1499,8 @@ body.is-loading input[type="search"]:not(#site-search-input),
 body.is-loading .detail-hero .player-card,
 body.is-loading .evo-plot > svg,
 body.is-loading .evo-colour svg,
-body.is-loading #player-commanders .cmd-carousel {
+body.is-loading #player-commanders .cmd-carousel,
+body.is-loading .filter-toggle-sort {
   animation-play-state: paused;
 }
 
@@ -2717,7 +2718,8 @@ main {
   .ach-list,
   .dashboard-standings,
   .home-ev-list,
-  .cmd-cards {
+  .cmd-cards,
+  .filter-toggle-sort {
     /* !important: most of these declare their own animation later in this
        file, which would otherwise win on source order (equal specificity)
        and keep animating despite the visitor's reduced-motion setting. */
