@@ -855,6 +855,9 @@ export const PlayerProgress = {
     selectAllRows(() =>
       sb.from("player_progress").select("player_id, elo, elo_before").not("elo", "is", null).order("player_id")
     ),
+  // Every player's whole row: Giocatori's player cards (their cosmetics,
+  // js/card-cosmetics.js) and their Elo, in one request.
+  listAll: () => selectAllRows(() => sb.from("player_progress").select("*").order("player_id")),
   replaceAll: async (rows) => {
     assertOk(await sb.from("player_progress").delete().neq("player_id", "00000000-0000-0000-0000-000000000000"));
     for (let i = 0; i < rows.length; i += 500) {

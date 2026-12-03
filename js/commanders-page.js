@@ -12,8 +12,8 @@ import {
   isoDateYearsAgo,
   DEFAULT_DATE_FROM_YEARS,
   escapeHtml,
-  scryfallImages,
 } from "./ui.js";
+import { knownArt, fetchArts, initCardStack } from "./card-list.js";
 import { hidePageLoading } from "./page-loading.js";
 import { initFilterToggle } from "./filter-toggle.js";
 import { initWhereFilter } from "./where-filter.js";
@@ -65,36 +65,11 @@ const SORTERS = {
   winrate: (a, b) => Number(b.enough) - Number(a.enough) || (b.winRate ?? -1) - (a.winRate ?? -1),
 };
 
-// The cards' arts (Scryfall's art_crop, by lowercased card name), remembered
-// in this browser for ART_DAYS — asking Scryfall took ~1.6s a visit — and
-// dropped all together once that old, so a changed art comes back. The
-// cards are drawn at once (an art not known yet: the card's dark backdrop)
-// and the missing arts filled in when Scryfall answers.
-const ART_KEY = "commanderArts";
-const ART_DAYS = 30;
-const arts = new Map();
-let artsSince = Date.now();
-try {
-  const saved = JSON.parse(localStorage.getItem(ART_KEY) ?? "null");
-  if (saved && Date.now() - saved.at < ART_DAYS * 864e5) {
-    artsSince = saved.at;
-    for (const [name, url] of Object.entries(saved.urls)) arts.set(name, url);
-  }
-} catch {
-  // No storage, or an old unreadable value: asked again.
-}
-function rememberArts() {
-  try {
-    localStorage.setItem(ART_KEY, JSON.stringify({ at: artsSince, urls: Object.fromEntries(arts) }));
-  } catch {
-    // No storage: asked again next visit.
-  }
-}
-// Names already asked this visit (found or not): never asked twice.
-const artsAsked = new Set();
-
+// The cards' arts: js/card-list.js (Scryfall, batched, remembered in this
+// browser). The cards are drawn at once (an art not known yet: the card's
+// dark backdrop) and the missing arts filled in when Scryfall answers.
 const artImg = (name) => {
-  const url = arts.get(name.toLowerCase());
+  const url = knownArt(name);
   return `<img class="cmd-card-img" data-art="${escapeHtml(name)}"${url ? ` src="${escapeHtml(url)}"` : ""} alt="" loading="lazy" decoding="async" draggable="false">`;
 };
 
@@ -139,11 +114,6 @@ function commanderCardHtml(r) {
       </div>`;
 }
 
-// Phones (touch, up to 640px): the cards one a row, stacked — each sticks
-// under the sub-tabs' sticky row and the next one slides over it, the
-// covered one shrinking back and darkening, like a deck (user, from the
-// mockup's "Pila · una per riga").
-const STACK_MEDIA = "(max-width: 640px)";
 
 // In-app page (js/router.js): mounted by the router on this page's <main>
 // (data-page), on first load and after each in-app navigation; `signal`
@@ -280,22 +250,15 @@ export async function mount({ signal = new AbortController().signal } = {}) {
     stack.update();
   }
 
-  // The arts not known yet (not remembered, not asked this visit): one
-  // request (js/ui.js scryfallImages, 75 a request), then put on their cards
-  // — those still on the page, a redraw meanwhile drew its own.
+  // The arts not known yet: one request (js/card-list.js fetchArts), then
+  // put on their cards — those still on the page, a redraw meanwhile drew
+  // its own.
   async function fillArts() {
-    const missing = [...new Set([...tableEl.querySelectorAll("img[data-art]:not([src])")].map((img) => img.dataset.art))].filter(
-      (name) => !artsAsked.has(name.toLowerCase())
-    );
-    if (missing.length) {
-      missing.forEach((name) => artsAsked.add(name.toLowerCase()));
-      const found = await scryfallImages(missing, "art_crop");
-      if (signal.aborted) return;
-      for (const [name, url] of found) arts.set(name, url);
-      if (found.size) rememberArts();
-    }
+    const names = [...new Set([...tableEl.querySelectorAll("img[data-art]:not([src])")].map((img) => img.dataset.art))];
+    await fetchArts(names.map((name) => ({ name })));
+    if (signal.aborted) return;
     for (const img of tableEl.querySelectorAll("img[data-art]:not([src])")) {
-      const url = arts.get(img.dataset.art.toLowerCase());
+      const url = knownArt(img.dataset.art);
       if (url) img.src = url;
     }
   }
@@ -558,60 +521,4 @@ export async function mount({ signal = new AbortController().signal } = {}) {
       render(effectiveEventIds());
     },
   });
-}
-
-// The phones' stack (STACK_MEDIA, touch screens): each card's slot is sticky
-// (css/5) just under the sub-tabs' sticky row — its place measured here
-// (--cmd-stick, STACK_GAP under it) — and every card covered by the next one
-// is shrunk (from its top edge) and darkened by how much of it is covered,
-// then hidden once wholly covered. Read all the places first, then write,
-// once a frame at most.
-// The cards stop this far under the sub-tabs (user, 2026-12-03: 10px read as
-// touching them, their shadow taking most of it).
-const STACK_GAP = 18;
-function initCardStack(tableEl, signal) {
-  const media = matchMedia(STACK_MEDIA);
-  const touch = document.documentElement.classList.contains("nav-mobile");
-  let raf = 0;
-  let styled = [];
-  const update = () => {
-    raf = 0;
-    const on = touch && media.matches;
-    tableEl.classList.toggle("is-stacked", on);
-    for (const card of styled) {
-      card.style.removeProperty("transform");
-      card.style.removeProperty("filter");
-      card.style.removeProperty("visibility");
-    }
-    styled = [];
-    if (!on) return;
-    const row = document.querySelector("main .meta-row");
-    const stick = row ? (parseFloat(getComputedStyle(row).top) || 0) + row.offsetHeight + STACK_GAP : STACK_GAP;
-    tableEl.style.setProperty("--cmd-stick", `${stick}px`);
-    const slots = [...tableEl.querySelectorAll(".cmd-card-slot")];
-    const tops = slots.map((slot) => slot.getBoundingClientRect().top);
-    const heights = slots.map((slot) => slot.offsetHeight || 1);
-    slots.forEach((slot, i) => {
-      const cover = i + 1 < slots.length ? Math.max(0, Math.min(1, 1 - (tops[i + 1] - stick) / heights[i])) : 0;
-      if (!cover) return;
-      const card = slot.firstElementChild;
-      // Shrunk from its top edge (css/5 transform-origin), so it stays
-      // behind the card sliding over it — not peeking out above it; once
-      // wholly covered, hidden (the passed cards' shadows piled up into a
-      // dark halo above the current one).
-      card.style.transform = `scale(${(1 - 0.07 * cover).toFixed(3)})`;
-      card.style.filter = `brightness(${(1 - 0.4 * cover).toFixed(3)})`;
-      card.style.visibility = cover >= 1 ? "hidden" : "";
-      styled.push(card);
-    });
-  };
-  const schedule = () => {
-    if (!raf) raf = requestAnimationFrame(update);
-  };
-  if (touch) {
-    addEventListener("scroll", schedule, { passive: true, signal });
-    addEventListener("resize", schedule, { signal });
-    media.addEventListener("change", schedule, { signal });
-  }
-  return { update: schedule };
 }

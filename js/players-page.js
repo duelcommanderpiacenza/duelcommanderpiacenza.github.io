@@ -1,38 +1,71 @@
-import { Players, Events, Leagues, PlayerProgress, fetchEventsResults } from "./db.js";
+import { Players, Events, Leagues, PlayerProgress, PlayerCards, Commanders, fetchEventsResults } from "./db.js";
 import { matchRoundOutcome, isBye, isDrop, matchWinRate } from "./leaderboard.js";
 import { initScopeFilter } from "./scope-filter.js";
-import { fetchTopAutoBadgesByPlayer, playerBadgesHtml } from "./player-badges.js";
-import { escapeHtml, showError, softFail, isoDateYearsAgo, DEFAULT_DATE_FROM_YEARS, onlinePlayer } from "./ui.js";
+import { fetchTopAutoBadgesByPlayer } from "./player-badges.js";
+import { escapeHtml, showError, softFail, isoDateYearsAgo, DEFAULT_DATE_FROM_YEARS, onlinePlayer, uniqueBadges, badgeTooltipAttrs } from "./ui.js";
 import { hidePageLoading } from "./page-loading.js";
 import { initFilterToggle } from "./filter-toggle.js";
 import { initWhereFilter } from "./where-filter.js";
 import { savedMetaFilters, rememberMetaFilters, PLAYERS_FILTERS_KEY } from "./meta-filters.js";
-import { historyPanelHtml, historyStatsHtml, winrateTrendHtml, eloTrendHtml, latestPresence } from "./history-list.js";
+import { winrateTrendHtml, eloTrendHtml, latestPresence } from "./history-list.js";
+import { applyCardAccents } from "./player-card.js";
+import { applyCardCosmetics } from "./card-cosmetics.js";
+import { knownArt, fetchArts, initCardStack } from "./card-list.js";
 import { initBackToTop } from "./back-to-top.js";
 
-// One sub-card per player (js/history-list.js), the whole card a link to
-// the player's page: name + badges (on touch screens the badges at the
-// row's right end, on the name's first line — styles.css
-// .players-row-title), the numbers on the right. The Elo is the player's
-// whole history (js/elo.js), live events only, not the filters' scope (nor
-// the Dove bar's) — said on hover.
+// Each player as their player card (since 2026-12-03, user — the "Carta
+// giocatore" of a mockup; js/player-card.js's .player-card, the site's own
+// CSS and cosmetics): its frame (Presenze), its art — the linked account's
+// card's commander and printing, else the player's most played commander in
+// the filters' scope — with its foil (Vittorie), the badges in its top-left
+// corner, the name (with the Google picture, if the card shows it) on a line
+// of its own with the Podio ribbon behind it, Eventi / Winrate / Elo under
+// it. None of the card's links, description, logo, "Dal …", Collezione seal
+// or Campione star (no foot). The whole card a link to the player's page.
+// The Elo is the player's whole history (js/elo.js), live events only, not
+// the filters' scope (nor the Dove bar's) — said on hover.
 function renderRow(r) {
+  const avatar =
+    r.card?.avatar_url && r.card.show_avatar !== false
+      ? `<div class="pc-avatar"><img src="${escapeHtml(r.card.avatar_url)}" alt="" referrerpolicy="no-referrer" loading="lazy"></div>`
+      : "";
+  const badges = r.badges
+    .map((b) => {
+      const glyph = b.icon_url
+        ? `<img src="${escapeHtml(b.icon_url)}" alt="" class="pc-badge-glyph">`
+        : `<span class="pc-badge-glyph">${escapeHtml(b.icon ?? "")}</span>`;
+      return `<span class="icon-badge pc-badge" ${badgeTooltipAttrs(b)} tabindex="0">${glyph}</span>`;
+    })
+    .join("");
+  const stat = (value, label, extra = "") => `<span class="cmd-card-stat"${extra}><b>${value}</b><small>${label}</small></span>`;
   return `
-    <a class="history-item history-ranked" href="player.html?id=${r.id}">
-      <div class="history-main">
-        <span class="history-title players-row-title"><span class="history-name">${r.nameHtml}</span><span class="players-row-badges">${r.badgesHtml}</span></span>
-      </div>
-      ${historyStatsHtml([
-        { label: "Eventi", value: r.eventsPlayed },
-        { label: "Winrate", value: `${r.rate}${winrateTrendHtml(r.winRate, r.winRateBefore, r.inLatest)}`, main: true, trend: true },
-        {
-          label: "Elo",
-          value: r.elo === null ? "—" : `${r.elo}${eloTrendHtml(r.elo, r.eloBefore)}`,
-          trend: true,
-          title: "Elo su tutti gli eventi dal vivo, non cambia con i filtri",
-        },
-      ])}
-    </a>`;
+      <div class="cmd-card-slot">
+        <a class="pl-pc" href="player.html?id=${r.id}" data-id="${r.id}">
+          <article class="player-card no-description">
+            <div class="pc-frame">
+              <div class="pc-surface">
+                <div class="pc-art" aria-hidden="true"></div>
+                <div class="pc-badges">${badges}</div>
+                <div class="pc-content">
+                  <div class="pc-art-space" aria-hidden="true"></div>
+                  <div class="pl-pc-row">
+                    <div class="pc-nameplate">${avatar}<div class="pc-nameplate-text"><p class="pc-name">${r.nameHtml}</p></div></div>
+                    <span class="pl-pc-stats">${[
+                      stat(String(r.eventsPlayed), r.eventsPlayed === 1 ? "Evento" : "Eventi"),
+                      stat(`${r.rate}${winrateTrendHtml(r.winRate, r.winRateBefore, r.inLatest)}`, "Winrate"),
+                      stat(
+                        r.elo === null ? "—" : `${r.elo}${eloTrendHtml(r.elo, r.eloBefore)}`,
+                        "Elo",
+                        ' title="Elo su tutti gli eventi dal vivo, non cambia con i filtri"'
+                      ),
+                    ].join("")}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </a>
+      </div>`;
 }
 
 // Entries + matches of every event in scope, batched (js/db.js) rather than
@@ -115,9 +148,18 @@ export async function mount({ signal = new AbortController().signal } = {}) {
   // months"), not scoped to whatever this page's own filters are set to —
   // read once, globally, rather than re-fetched on every filter change.
   let autoBadgesByPlayer = new Map();
-  // Each player's Elo (player_progress, js/elo.js): the whole history, so
-  // read once too, whatever the filters.
-  let eloByPlayer = new Map();
+  // Each player's progress row (player_progress: the card's cosmetics, the
+  // Elo — js/elo.js, the whole history), read once, whatever the filters.
+  let progressByPlayer = new Map();
+  // The linked players' cards (public_player_card(), one call each), asked
+  // as soon as the players are known — alongside the stats' own requests —
+  // and waited for before the list is drawn: drawn first (redrawn when they
+  // came), a linked player showed their most played commander's art for a
+  // moment before their card's own (user, 2026-12-03). And the commanders'
+  // names (the cards' art without a card).
+  let cardByPlayer = new Map();
+  let cardsReady = Promise.resolve();
+  let commanderName = new Map();
   // The filters' leagues and events (js/scope-filter.js), loaded with the rest.
   let allLeagues = [];
   let allEvents = [];
@@ -126,15 +168,16 @@ export async function mount({ signal = new AbortController().signal } = {}) {
   // (dates; the filters' list too), the leagues, the automatic badges and
   // the Elo ratings.
   try {
-    const [players, events, leagues, autoBadges, eloRows] = await Promise.all([
+    const [players, events, leagues, autoBadges, progressRows, commanders] = await Promise.all([
       Players.list(),
       Events.list({ withOnline: true }),
       Leagues.list({ withOnline: true }),
       // Not fatal if this fails — the page still works with just the
       // manually assigned badges.
       softFail(fetchTopAutoBadgesByPlayer(), new Map()),
-      // Nor this: "—" for every Elo.
-      softFail(PlayerProgress.listElo(), []),
+      // Nor this: "—" for every Elo, no cosmetics.
+      softFail(PlayerProgress.listAll(), []),
+      softFail(Commanders.list(), []),
     ]);
     if (signal.aborted) return;
     if (players.length === 0) {
@@ -146,7 +189,15 @@ export async function mount({ signal = new AbortController().signal } = {}) {
     allLeagues = leagues;
     allEvents = events;
     autoBadgesByPlayer = autoBadges;
-    eloByPlayer = new Map(eloRows.map((r) => [r.player_id, r]));
+    progressByPlayer = new Map(progressRows.map((r) => [r.player_id, r]));
+    commanderName = new Map(commanders.map((c) => [c.id, c.name]));
+    // The linked players' cards (never failing: a card not read is just
+    // none — the most played commander's art).
+    cardsReady = Promise.all(
+      players.filter((p) => p.user_id).map((p) => PlayerCards.get(p.id).then((card) => [p.id, card], () => [p.id, null]))
+    ).then((cards) => {
+      cardByPlayer = new Map(cards.filter(([, card]) => card));
+    });
     eventDateById = new Map(events.map((e) => [e.id, e.event_date]));
     // The Dove bar only when there are both live and online events.
     where.setEvents(events);
@@ -184,13 +235,78 @@ export async function mount({ signal = new AbortController().signal } = {}) {
     listEl.innerHTML =
       visible.length === 0
         ? `<p class="page-empty">${term ? "Nessun giocatore corrisponde alla ricerca." : "Nessun giocatore ha ancora dati registrati."}</p>`
-        : historyPanelHtml(visible.map(renderRow).join(""), { animate, scroll: false });
+        : `<div class="cmd-cards${animate ? "" : " no-entrance-anim"}">${visible.map(renderRow).join("")}</div>`;
+    dressCards(visible);
+    stack.update();
   }
+
+  // The cards dressed by the card's own code — colours (applyCardAccents),
+  // cosmetics (applyCardCosmetics; no foot here, so no seal / star) — and,
+  // to keep the page light: each card's art set only once it's near the
+  // screen (a background image isn't loaded lazily by the browser: all of
+  // them were downloaded at once), the arts not known yet asked in one
+  // request (js/card-list.js); a card's looping foil paused while it's off
+  // screen (.is-off).
+  let artObserver = null;
+  let fxObserver = null;
+  const paintArt = (artEl) => {
+    const url = knownArt(artEl.dataset.name, artEl.dataset.print || null);
+    if (!url) return;
+    artEl.style.backgroundImage = `url("${url}")`;
+    artEl.classList.add("is-loaded");
+    artEl.dataset.painted = "1";
+  };
+  function dressCards(visible) {
+    artObserver?.disconnect();
+    fxObserver?.disconnect();
+    artObserver = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.dataset.near = "1";
+          paintArt(e.target);
+          if (e.target.dataset.painted) artObserver.unobserve(e.target);
+        }
+      },
+      { rootMargin: "600px 0px" }
+    );
+    fxObserver = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("is-off", !e.isIntersecting)), {
+      rootMargin: "100px 0px",
+    });
+    const byId = new Map(visible.map((r) => [r.id, r]));
+    const wanted = [];
+    for (const a of listEl.querySelectorAll(".pl-pc")) {
+      const r = byId.get(a.dataset.id);
+      const cardEl = a.querySelector(".player-card");
+      applyCardAccents(cardEl, r.card?.fav_colors || null);
+      applyCardCosmetics(cardEl, r.progress);
+      const artEl = cardEl.querySelector(".pc-art");
+      const name = r.card?.commander_name ?? r.commander;
+      if (name) {
+        const print = r.card?.commander_name ? r.card.card_print ?? null : null;
+        artEl.dataset.name = name;
+        if (print) artEl.dataset.print = print;
+        wanted.push({ name, print });
+        artObserver.observe(artEl);
+      }
+      fxObserver.observe(a);
+    }
+    // The arts not known yet, then painted on the cards already near.
+    fetchArts(wanted).then(() => {
+      if (signal.aborted) return;
+      for (const artEl of listEl.querySelectorAll('.pc-art[data-near]:not([data-painted])')) paintArt(artEl);
+    });
+  }
+  signal.addEventListener("abort", () => {
+    artObserver?.disconnect();
+    fxObserver?.disconnect();
+  });
+  const stack = initCardStack(listEl, signal, { darken: "overlay" });
 
   async function render(eventIds) {
     listEl.innerHTML = '<p class="page-loading">Caricamento...</p>';
     try {
-      const eventsData = await fetchEventsData(eventIds);
+      const [eventsData] = await Promise.all([fetchEventsData(eventIds), cardsReady]);
 
       const entriesByPlayer = new Map();
       for (const { entries } of eventsData) {
@@ -221,6 +337,10 @@ export async function mount({ signal = new AbortController().signal } = {}) {
         const shownAs = online ? onlinePlayer(p) : p;
         const playerEntries = entriesByPlayer.get(p.id) ?? [];
         const eventsPlayed = new Set(playerEntries.map((e) => e.event_id)).size;
+        // The most played commander in scope (the card's art without a card).
+        const byCommander = new Map();
+        for (const e of playerEntries) if (e.commander_id) byCommander.set(e.commander_id, (byCommander.get(e.commander_id) ?? 0) + 1);
+        const topCommander = [...byCommander].sort((x, y) => y[1] - x[1])[0]?.[0];
         const record = recordByPlayer.get(p.id) ?? { wins: 0, draws: 0, losses: 0 };
         const played = record.wins + record.draws + record.losses;
         const winRate = matchWinRate(record.wins, record.draws, record.losses);
@@ -228,7 +348,10 @@ export async function mount({ signal = new AbortController().signal } = {}) {
           id: p.id,
           searchText: `${shownAs.name} ${shownAs.handle ?? ""}`.toLowerCase(),
           nameHtml: shownAs.handle ? `${escapeHtml(shownAs.name)} (${escapeHtml(shownAs.handle)})` : escapeHtml(shownAs.name),
-          badgesHtml: online ? "" : playerBadgesHtml(p, autoBadgesByPlayer),
+          badges: online ? [] : uniqueBadges([p.badge1, p.badge2, ...(autoBadgesByPlayer.get(p.id) ?? [])]),
+          card: cardByPlayer.get(p.id) ?? null,
+          progress: progressByPlayer.get(p.id) ?? null,
+          commander: topCommander ? commanderName.get(topCommander) ?? null : null,
           eventsPlayed,
           wins: record.wins,
           draws: record.draws,
@@ -237,8 +360,8 @@ export async function mount({ signal = new AbortController().signal } = {}) {
           winRateBefore: rateBefore(p.id),
           inLatest: latestOf.has(p.id),
           rate: winRate === null ? "—" : `${winRate.toFixed(1)}%`,
-          elo: eloByPlayer.get(p.id)?.elo ?? null,
-          eloBefore: eloByPlayer.get(p.id)?.elo_before ?? null,
+          elo: progressByPlayer.get(p.id)?.elo ?? null,
+          eloBefore: progressByPlayer.get(p.id)?.elo_before ?? null,
         };
       });
 
