@@ -20,9 +20,11 @@ import { sb } from "./supabase-client.js";
 // giocatore →"), and the stat cards (.rival-card — commander.html's
 // "Portabandiera": the pill would land after the card, beside it in their row —
 // user). A badge holder (badges.html) is marked but gets no pill — it's a
-// pill already.
+// pill already; nor does Giocatori's player card (.pl-pc, js/players-page.js:
+// the whole card is the link, so the pill landed after it, outside the card,
+// in the grid — user, 2026-12-03).
 const SKIP = ".site-search, .btn-primary, .btn-secondary, .rival-card";
-const NO_PILL = ".badge-holder";
+const NO_PILL = ".badge-holder, .pl-pc";
 
 const NOT_LINKED_FOR = 60 * 60 * 1000;
 const storeKey = (userId) => `mePlayer:${userId}`;
