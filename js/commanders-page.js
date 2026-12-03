@@ -5,13 +5,20 @@ import { initScopeFilter } from "./scope-filter.js";
 import { renderPieChart, renderBarChart, MTG_COLOR_CHART } from "./metagame-chart.js";
 import { initChartCarousel } from "./chart-carousel.js";
 import { attachHoverTooltips, fullTextIfTruncated } from "./floating-tooltip.js";
-import { commanderPairLabel, colorIdentityPips, commanderBadgesHtml, showError, isoDateYearsAgo, DEFAULT_DATE_FROM_YEARS } from "./ui.js";
+import {
+  colorIdentityPips,
+  commanderBadgesHtml,
+  showError,
+  isoDateYearsAgo,
+  DEFAULT_DATE_FROM_YEARS,
+  escapeHtml,
+  scryfallImages,
+} from "./ui.js";
 import { hidePageLoading } from "./page-loading.js";
 import { initFilterToggle } from "./filter-toggle.js";
 import { initWhereFilter } from "./where-filter.js";
-import { initFilterSheet } from "./filter-sheet.js";
 import { savedMetaFilters, rememberMetaFilters, prefetchMetaResults, metaResults } from "./meta-filters.js";
-import { historyPanelHtml, historyStatsHtml, winrateTrendHtml, latestPresence } from "./history-list.js";
+import { winrateTrendHtml, latestPresence } from "./history-list.js";
 import { initBackToTop } from "./back-to-top.js";
 import { manaSymbol } from "./mana-icons.js";
 
@@ -58,6 +65,86 @@ const SORTERS = {
   winrate: (a, b) => Number(b.enough) - Number(a.enough) || (b.winRate ?? -1) - (a.winRate ?? -1),
 };
 
+// The cards' arts (Scryfall's art_crop, by lowercased card name), remembered
+// in this browser for ART_DAYS — asking Scryfall took ~1.6s a visit — and
+// dropped all together once that old, so a changed art comes back. The
+// cards are drawn at once (an art not known yet: the card's dark backdrop)
+// and the missing arts filled in when Scryfall answers.
+const ART_KEY = "commanderArts";
+const ART_DAYS = 30;
+const arts = new Map();
+let artsSince = Date.now();
+try {
+  const saved = JSON.parse(localStorage.getItem(ART_KEY) ?? "null");
+  if (saved && Date.now() - saved.at < ART_DAYS * 864e5) {
+    artsSince = saved.at;
+    for (const [name, url] of Object.entries(saved.urls)) arts.set(name, url);
+  }
+} catch {
+  // No storage, or an old unreadable value: asked again.
+}
+function rememberArts() {
+  try {
+    localStorage.setItem(ART_KEY, JSON.stringify({ at: artsSince, urls: Object.fromEntries(arts) }));
+  } catch {
+    // No storage: asked again next visit.
+  }
+}
+// Names already asked this visit (found or not): never asked twice.
+const artsAsked = new Set();
+
+const artImg = (name) => {
+  const url = arts.get(name.toLowerCase());
+  return `<img class="cmd-card-img" data-art="${escapeHtml(name)}"${url ? ` src="${escapeHtml(url)}"` : ""} alt="" loading="lazy" decoding="async" draggable="false">`;
+};
+
+// A deck's card (since 2026-12-03, user — design A "Arte piena" of
+// _mockup-commanders.html): its commander's art the whole card (a pair: both
+// arts side by side), the badges top right, then over the art's dark foot
+// the name (a pair: one a line — user), the colours and, always, Metashare
+// and Winrate side by side,
+// each with its trend arrow (user: both on every card, no winrate bar) —
+// sorted by pilots, "N piloti" beside the colours, so the order shows (a
+// third number didn't fit a 190px card on one line). No rank number
+// (user). The whole card a link to the commander's page.
+function commanderCardHtml(r, sort) {
+  const stat = (value, label, extra = "") => `<span class="cmd-card-stat"${extra}><b>${value}</b><small>${label}</small></span>`;
+  const stats = [
+    stat(`${r.share.toFixed(1)}%${winrateTrendHtml(r.share, r.shareBefore, true)}`, "Metashare"),
+    r.winRate === null
+      ? stat("—", "Winrate")
+      : stat(
+          `${r.winRate.toFixed(1)}%${winrateTrendHtml(r.winRate, r.winRateBefore, r.inLatest)}`,
+          "Winrate",
+          r.enough ? "" : ' data-few title="Pochi dati: troppe poche partite per un winrate affidabile"'
+        ),
+  ];
+  return `
+      <div class="cmd-card-slot">
+        <a class="cmd-card" href="${r.href}">
+          <span class="cmd-card-art${r.partner ? " is-pair" : ""}">${artImg(r.commander.name)}${r.partner ? artImg(r.partner.name) : ""}</span>
+          <span class="cmd-card-badges">${commanderBadgesHtml({ banned: r.isBanned, isNew: r.isNew })}</span>
+          <span class="cmd-card-body">
+            ${
+              r.partner
+                ? `<span class="cmd-card-name is-pair"><span>${escapeHtml(r.commander.name)}</span><span>${escapeHtml(r.partner.name)}</span></span>`
+                : `<span class="cmd-card-name">${escapeHtml(r.commander.name)}</span>`
+            }
+            <span class="cmd-card-meta">${colorIdentityPips(`${r.commander?.color_identity ?? ""}${r.partner?.color_identity ?? ""}`)}${
+              sort === "pilots" ? `<span class="cmd-card-pilots">${r.pilots} ${r.pilots === 1 ? "pilota" : "piloti"}</span>` : ""
+            }</span>
+            <span class="cmd-card-stats">${stats.join("")}</span>
+          </span>
+        </a>
+      </div>`;
+}
+
+// Phones (touch, up to 640px): the cards one a row, stacked — each sticks
+// under the sub-tabs' sticky row and the next one slides over it, the
+// covered one shrinking back and darkening, like a deck (user, from the
+// mockup's "Pila · una per riga").
+const STACK_MEDIA = "(max-width: 640px)";
+
 // In-app page (js/router.js): mounted by the router on this page's <main>
 // (data-page), on first load and after each in-app navigation; `signal`
 // aborts when the page is left.
@@ -82,10 +169,6 @@ export async function mount({ signal = new AbortController().signal } = {}) {
   // Dal vivo / Online / Tutto (js/where-filter.js): the scope filter offers
   // and reports only the events played that way.
   const where = initWhereFilter({ signal });
-  // Touch screens: the search behind a 🔍 and the filters (Dove + the
-  // panel) in a bottom sheet (js/filter-sheet.js) — after the Dove bar is
-  // wired, which it moves.
-  initFilterSheet({ page: "commanders", signal });
   const searchInput = document.getElementById("commanders-search");
   const sortSelect = document.getElementById("commanders-sort");
   const colorCheckboxes = Array.from(document.querySelectorAll('input[name="commanders-color-filter"]'));
@@ -179,39 +262,12 @@ export async function mount({ signal = new AbortController().signal } = {}) {
     if (filtered.length === 0) {
       return `<p class="page-empty">${anyFilterActive ? "Nessun comandante corrisponde ai filtri." : "Nessun comandante ha ancora dati registrati."}</p>`;
     }
-    // One sub-card per deck (js/history-list.js), the whole card a link to
-    // the (primary) commander's page: name with its colours, the numbers on
-    // the right.
-    const sorter = SORTERS[sortSelect.value] ?? SORTERS.metashare;
-    const rows = [...filtered].sort((a, b) => sorter(a, b) || a.name.localeCompare(b.name));
-    return historyPanelHtml(
-      rows
-        .map(
-          (r) => `
-      <a class="history-item history-ranked" href="${r.href}">
-        <div class="history-main">
-          <span class="history-title commanders-row-title"><span class="commanders-row-name">${commanderPairLabel(r.commander, r.partner, { link: false })}${
-            commanderBadgesHtml({ banned: r.isBanned, isNew: r.isNew })
-          }</span><span class="color-identity-inline">${colorIdentityPips(`${r.commander?.color_identity ?? ""}${r.partner?.color_identity ?? ""}`)}</span></span>
-        </div>
-        ${historyStatsHtml([
-          { label: "Piloti", value: r.pilots },
-          { label: "Metashare", value: `${r.share.toFixed(1)}%${winrateTrendHtml(r.share, r.shareBefore, true)}`, trend: true },
-          {
-            label: "Winrate",
-            value:
-              r.winRate === null
-                ? "—"
-                : `<span class="${r.enough ? "" : "wr-few"}"${r.enough ? "" : ' title="Pochi dati: troppe poche partite per un winrate affidabile"'}>${r.winRate.toFixed(1)}%</span>${winrateTrendHtml(r.winRate, r.winRateBefore, r.inLatest)}`,
-            main: true,
-            trend: true,
-          },
-        ])}
-      </a>`
-        )
-        .join(""),
-      { animate, scroll: false }
-    );
+    // One card per deck (commanderCardHtml), in a grid — one a row on
+    // phones, stacked (initCardStack). The grid fades up as one (not each
+    // card: an animation's transform would override the tilt / the stack's).
+    const sort = sortSelect.value in SORTERS ? sortSelect.value : "metashare";
+    const rows = [...filtered].sort((a, b) => SORTERS[sort](a, b) || a.name.localeCompare(b.name));
+    return `<div class="cmd-cards${animate ? "" : " no-entrance-anim"}">${rows.map((r) => commanderCardHtml(r, sort)).join("")}</div>`;
   }
 
   // Only touches the list, not the chart — search/sort never change the
@@ -220,7 +276,63 @@ export async function mount({ signal = new AbortController().signal } = {}) {
   // animation for no reason on every keystroke.
   function renderTable(animate = true) {
     tableEl.innerHTML = renderTableSection(animate);
+    fillArts();
+    stack.update();
   }
+
+  // The arts not known yet (not remembered, not asked this visit): one
+  // request (js/ui.js scryfallImages, 75 a request), then put on their cards
+  // — those still on the page, a redraw meanwhile drew its own.
+  async function fillArts() {
+    const missing = [...new Set([...tableEl.querySelectorAll("img[data-art]:not([src])")].map((img) => img.dataset.art))].filter(
+      (name) => !artsAsked.has(name.toLowerCase())
+    );
+    if (missing.length) {
+      missing.forEach((name) => artsAsked.add(name.toLowerCase()));
+      const found = await scryfallImages(missing, "art_crop");
+      if (signal.aborted) return;
+      for (const [name, url] of found) arts.set(name, url);
+      if (found.size) rememberArts();
+    }
+    for (const img of tableEl.querySelectorAll("img[data-art]:not([src])")) {
+      const url = arts.get(img.dataset.art.toLowerCase());
+      if (url) img.src = url;
+    }
+  }
+  // An art fades in once loaded (.is-in) — delegated: the cards are redrawn.
+  tableEl.addEventListener("load", (e) => e.target.classList?.contains("cmd-card-img") && e.target.classList.add("is-in"), {
+    capture: true,
+    signal,
+  });
+
+  // Computer: a card tilts towards the pointer, a shine following it.
+  if (!document.documentElement.classList.contains("nav-mobile") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    tableEl.addEventListener(
+      "pointermove",
+      (e) => {
+        const card = e.target.closest(".cmd-card");
+        if (!card) return;
+        const b = card.getBoundingClientRect();
+        const x = (e.clientX - b.left) / b.width;
+        const y = (e.clientY - b.top) / b.height;
+        card.style.setProperty("--rx", `${((0.5 - y) * 8).toFixed(2)}deg`);
+        card.style.setProperty("--ry", `${((x - 0.5) * 10).toFixed(2)}deg`);
+        card.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+        card.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+      },
+      { signal }
+    );
+    tableEl.addEventListener(
+      "pointerout",
+      (e) => {
+        const card = e.target.closest(".cmd-card");
+        if (card && !card.contains(e.relatedTarget)) ["--rx", "--ry"].forEach((v) => card.style.removeProperty(v));
+      },
+      { signal }
+    );
+  }
+
+  const stack = initCardStack(tableEl, signal);
 
   async function render(eventIds) {
     chartEl.innerHTML = '<p class="page-loading">Caricamento...</p>';
@@ -446,4 +558,50 @@ export async function mount({ signal = new AbortController().signal } = {}) {
       render(effectiveEventIds());
     },
   });
+}
+
+// The phones' stack (STACK_MEDIA, touch screens): each card's slot is sticky
+// (css/5) just under the sub-tabs' sticky row — its place measured here
+// (--cmd-stick) — and every card covered by the next one is shrunk and
+// darkened by how much of it is covered. Read all the places first, then
+// write, once a frame at most.
+function initCardStack(tableEl, signal) {
+  const media = matchMedia(STACK_MEDIA);
+  const touch = document.documentElement.classList.contains("nav-mobile");
+  let raf = 0;
+  let styled = [];
+  const update = () => {
+    raf = 0;
+    const on = touch && media.matches;
+    tableEl.classList.toggle("is-stacked", on);
+    for (const card of styled) {
+      card.style.removeProperty("transform");
+      card.style.removeProperty("filter");
+    }
+    styled = [];
+    if (!on) return;
+    const row = document.querySelector("main .meta-row");
+    const stick = row ? (parseFloat(getComputedStyle(row).top) || 0) + row.offsetHeight + 10 : 10;
+    tableEl.style.setProperty("--cmd-stick", `${stick}px`);
+    const slots = [...tableEl.querySelectorAll(".cmd-card-slot")];
+    const tops = slots.map((slot) => slot.getBoundingClientRect().top);
+    const heights = slots.map((slot) => slot.offsetHeight || 1);
+    slots.forEach((slot, i) => {
+      const cover = i + 1 < slots.length ? Math.max(0, Math.min(1, 1 - (tops[i + 1] - stick) / heights[i])) : 0;
+      if (!cover) return;
+      const card = slot.firstElementChild;
+      card.style.transform = `scale(${(1 - 0.07 * cover).toFixed(3)}) translateY(${(-10 * cover).toFixed(1)}px)`;
+      card.style.filter = `brightness(${(1 - 0.4 * cover).toFixed(3)})`;
+      styled.push(card);
+    });
+  };
+  const schedule = () => {
+    if (!raf) raf = requestAnimationFrame(update);
+  };
+  if (touch) {
+    addEventListener("scroll", schedule, { passive: true, signal });
+    addEventListener("resize", schedule, { signal });
+    media.addEventListener("change", schedule, { signal });
+  }
+  return { update: schedule };
 }

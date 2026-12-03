@@ -89,7 +89,6 @@
   <link rel="modulepreload" href="js/player-badges.js">
   <link rel="modulepreload" href="js/filter-toggle.js">
   <link rel="modulepreload" href="js/where-filter.js">
-  <link rel="modulepreload" href="js/filter-sheet.js">
   <link rel="modulepreload" href="js/meta-filters.js">
   <link rel="modulepreload" href="js/history-list.js">
   <link rel="modulepreload" href="js/back-to-top.js">
@@ -168,15 +167,6 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
       </button>
     </div>
-    <!-- Dal vivo / Online / Tutto (js/where-filter.js): which events the
-         section counts. A computer: in the tabs' row, before the filters'
-         button; touch screens: a bar under the sticky switcher. Hidden
-         unless there are both live and online events. -->
-    <div class="where-filter" role="radiogroup" aria-label="Dove" hidden>
-      <button type="button" class="where-opt is-active" data-where="live" role="radio" aria-checked="true"><span class="where-lotus" aria-hidden="true"></span><span>Dal vivo</span></button>
-      <button type="button" class="where-opt" data-where="online" role="radio" aria-checked="false"><svg viewBox="11 9 42 46" aria-hidden="true"><path d="M32 11 L49 28 L32 45 L15 28 Z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"></path><path d="M32 21 L38 28 L32 35 L26 28 Z" fill="currentColor"></path><rect x="13" y="49" width="38" height="4.4" rx="2.2" fill="currentColor"></rect></svg><span>Online</span></button>
-      <button type="button" class="where-opt" data-where="all" role="radio" aria-checked="false"><span>Tutto</span></button>
-    </div>
   </div>
   <!-- Lega / Evento / Dal: shared with Confronto (js/meta-filters.js
        PLAYERS_FILTERS_KEY) — set on either tab, already applied on the other. -->
@@ -184,6 +174,17 @@
     <div class="filter-panel-clip">
       <div class="filter-panel-body">
         <div class="filter-bar">
+          <!-- Dal vivo / Online / Tutto (js/where-filter.js — in the panel here,
+               user 2026-12-03): hidden, with its field, unless there are both
+               live and online events. -->
+          <div class="field field-where">
+            <label>Dove</label>
+            <div class="where-filter" role="radiogroup" aria-label="Dove" hidden>
+              <button type="button" class="where-opt is-active" data-where="live" role="radio" aria-checked="true"><span class="where-lotus" aria-hidden="true"></span><span>Dal vivo</span></button>
+              <button type="button" class="where-opt" data-where="online" role="radio" aria-checked="false"><svg viewBox="11 9 42 46" aria-hidden="true"><path d="M32 11 L49 28 L32 45 L15 28 Z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"></path><path d="M32 21 L38 28 L32 35 L26 28 Z" fill="currentColor"></path><rect x="13" y="49" width="38" height="4.4" rx="2.2" fill="currentColor"></rect></svg><span>Online</span></button>
+              <button type="button" class="where-opt" data-where="all" role="radio" aria-checked="false"><span>Tutto</span></button>
+            </div>
+          </div>
           <div class="field">
             <label for="players-league-filter">Lega</label>
             <select id="players-league-filter"><option value="">Tutte le leghe</option></select>
@@ -224,7 +225,6 @@
       <div class="field filter-toggle-search">
         <label for="players-search" class="visually-hidden">Cerca</label>
         <input type="search" id="players-search" placeholder="Cerca giocatore...">
-        <button type="button" class="filter-search-close" id="players-search-close" aria-label="Chiudi ricerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="6" y1="18" x2="18" y2="6"></line></svg></button>
       </div>
       <div class="field filter-toggle-sort">
         <label for="players-sort" class="visually-hidden">Ordina per</label>
@@ -234,12 +234,6 @@
           <option value="elo">Elo</option>
         </select>
       </div>
-      <!-- Touch screens (js/filter-sheet.js — option G3 of a mockup, user
-           2026-11-25): the sort first, then the search as a 🔍 opening the
-           field over the line, and the filters — Dal vivo / Online / Tutto
-           and the panel's own — in a bottom sheet. Hidden on a computer. -->
-      <button type="button" class="filter-line-btn filter-line-search" id="players-search-open" aria-label="Cerca" aria-controls="players-search" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
-      <button type="button" class="filter-line-btn filter-line-filters" id="players-filters-open" aria-label="Filtri" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg></button>
     </div>
     <div id="players-list">
       <p class="page-loading">Caricamento giocatori...</p>

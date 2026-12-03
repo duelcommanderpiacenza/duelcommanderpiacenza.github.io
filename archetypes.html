@@ -173,20 +173,22 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
       </button>
     </div>
-    <!-- Dal vivo / Online / Tutto (js/where-filter.js): which events the
-         section counts. A computer: in the tabs' row, before the filters'
-         button; touch screens: a bar under the sticky switcher. Hidden
-         unless there are both live and online events. -->
-    <div class="where-filter" role="radiogroup" aria-label="Dove" hidden>
-      <button type="button" class="where-opt is-active" data-where="live" role="radio" aria-checked="true"><span class="where-lotus" aria-hidden="true"></span><span>Dal vivo</span></button>
-      <button type="button" class="where-opt" data-where="online" role="radio" aria-checked="false"><svg viewBox="11 9 42 46" aria-hidden="true"><path d="M32 11 L49 28 L32 45 L15 28 Z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"></path><path d="M32 21 L38 28 L32 35 L26 28 Z" fill="currentColor"></path><rect x="13" y="49" width="38" height="4.4" rx="2.2" fill="currentColor"></rect></svg><span>Online</span></button>
-      <button type="button" class="where-opt" data-where="all" role="radio" aria-checked="false"><span>Tutto</span></button>
-    </div>
   </div>
   <div class="filter-panel is-collapsed" id="archetypes-filter-panel">
     <div class="filter-panel-clip">
       <div class="filter-panel-body">
         <div class="filter-bar">
+          <!-- Dal vivo / Online / Tutto (js/where-filter.js — in the panel,
+               user 2026-12-03): hidden, with its field, unless there are both
+               live and online events. -->
+          <div class="field field-where">
+            <label>Dove</label>
+            <div class="where-filter" role="radiogroup" aria-label="Dove" hidden>
+              <button type="button" class="where-opt is-active" data-where="live" role="radio" aria-checked="true"><span class="where-lotus" aria-hidden="true"></span><span>Dal vivo</span></button>
+              <button type="button" class="where-opt" data-where="online" role="radio" aria-checked="false"><svg viewBox="11 9 42 46" aria-hidden="true"><path d="M32 11 L49 28 L32 45 L15 28 Z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"></path><path d="M32 21 L38 28 L32 35 L26 28 Z" fill="currentColor"></path><rect x="13" y="49" width="38" height="4.4" rx="2.2" fill="currentColor"></rect></svg><span>Online</span></button>
+              <button type="button" class="where-opt" data-where="all" role="radio" aria-checked="false"><span>Tutto</span></button>
+            </div>
+          </div>
           <div class="field">
             <label for="archetypes-league-filter">Lega</label>
             <select id="archetypes-league-filter"><option value="">Tutte le leghe</option></select>
