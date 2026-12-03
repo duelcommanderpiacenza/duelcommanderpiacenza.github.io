@@ -562,9 +562,13 @@ export async function mount({ signal = new AbortController().signal } = {}) {
 
 // The phones' stack (STACK_MEDIA, touch screens): each card's slot is sticky
 // (css/5) just under the sub-tabs' sticky row — its place measured here
-// (--cmd-stick) — and every card covered by the next one is shrunk and
-// darkened by how much of it is covered. Read all the places first, then
-// write, once a frame at most.
+// (--cmd-stick, STACK_GAP under it) — and every card covered by the next one
+// is shrunk (from its top edge) and darkened by how much of it is covered,
+// then hidden once wholly covered. Read all the places first, then write,
+// once a frame at most.
+// The cards stop this far under the sub-tabs (user, 2026-12-03: 10px read as
+// touching them, their shadow taking most of it).
+const STACK_GAP = 18;
 function initCardStack(tableEl, signal) {
   const media = matchMedia(STACK_MEDIA);
   const touch = document.documentElement.classList.contains("nav-mobile");
@@ -577,11 +581,12 @@ function initCardStack(tableEl, signal) {
     for (const card of styled) {
       card.style.removeProperty("transform");
       card.style.removeProperty("filter");
+      card.style.removeProperty("visibility");
     }
     styled = [];
     if (!on) return;
     const row = document.querySelector("main .meta-row");
-    const stick = row ? (parseFloat(getComputedStyle(row).top) || 0) + row.offsetHeight + 10 : 10;
+    const stick = row ? (parseFloat(getComputedStyle(row).top) || 0) + row.offsetHeight + STACK_GAP : STACK_GAP;
     tableEl.style.setProperty("--cmd-stick", `${stick}px`);
     const slots = [...tableEl.querySelectorAll(".cmd-card-slot")];
     const tops = slots.map((slot) => slot.getBoundingClientRect().top);
@@ -590,8 +595,13 @@ function initCardStack(tableEl, signal) {
       const cover = i + 1 < slots.length ? Math.max(0, Math.min(1, 1 - (tops[i + 1] - stick) / heights[i])) : 0;
       if (!cover) return;
       const card = slot.firstElementChild;
-      card.style.transform = `scale(${(1 - 0.07 * cover).toFixed(3)}) translateY(${(-10 * cover).toFixed(1)}px)`;
+      // Shrunk from its top edge (css/5 transform-origin), so it stays
+      // behind the card sliding over it — not peeking out above it; once
+      // wholly covered, hidden (the passed cards' shadows piled up into a
+      // dark halo above the current one).
+      card.style.transform = `scale(${(1 - 0.07 * cover).toFixed(3)})`;
       card.style.filter = `brightness(${(1 - 0.4 * cover).toFixed(3)})`;
+      card.style.visibility = cover >= 1 ? "hidden" : "";
       styled.push(card);
     });
   };
