@@ -251,12 +251,28 @@ export async function mount({ signal = new AbortController().signal } = {}) {
   let fxObserver = null;
   const paintArt = (artEl) => {
     const url = knownArt(artEl.dataset.name, artEl.dataset.print || null);
-    if (!url) return;
+    if (!url || !artEl.isConnected) return;
     artEl.style.backgroundImage = `url("${url}")`;
     artEl.classList.add("is-loaded");
     artEl.dataset.painted = "1";
   };
+  // Two arts a frame at most: Scryfall's answer used to paint every card
+  // near the screen in one frame (~80 ms with a slowed CPU — a stutter
+  // just when a first scroll tends to start; user, 2026-12-03).
+  const paintQueue = [];
+  let paintFrame = 0;
+  const drainPaints = () => {
+    paintFrame = 0;
+    for (let n = 0; n < 2 && paintQueue.length; n++) paintArt(paintQueue.shift());
+    if (paintQueue.length) paintFrame = requestAnimationFrame(drainPaints);
+  };
+  const queuePaint = (artEl) => {
+    if (artEl.dataset.painted || paintQueue.includes(artEl)) return;
+    paintQueue.push(artEl);
+    if (!paintFrame) paintFrame = requestAnimationFrame(drainPaints);
+  };
   function dressCards(visible) {
+    paintQueue.length = 0;
     artObserver?.disconnect();
     fxObserver?.disconnect();
     artObserver = new IntersectionObserver(
@@ -264,8 +280,12 @@ export async function mount({ signal = new AbortController().signal } = {}) {
         for (const e of entries) {
           if (!e.isIntersecting) continue;
           e.target.dataset.near = "1";
-          paintArt(e.target);
-          if (e.target.dataset.painted) artObserver.unobserve(e.target);
+          // Known: queued (and no longer watched); not yet: painted when
+          // Scryfall answers (below).
+          if (knownArt(e.target.dataset.name, e.target.dataset.print || null)) {
+            queuePaint(e.target);
+            artObserver.unobserve(e.target);
+          }
         }
       },
       { rootMargin: "600px 0px" }
@@ -294,7 +314,7 @@ export async function mount({ signal = new AbortController().signal } = {}) {
     // The arts not known yet, then painted on the cards already near.
     fetchArts(wanted).then(() => {
       if (signal.aborted) return;
-      for (const artEl of listEl.querySelectorAll('.pc-art[data-near]:not([data-painted])')) paintArt(artEl);
+      for (const artEl of listEl.querySelectorAll('.pc-art[data-near]:not([data-painted])')) queuePaint(artEl);
     });
   }
   signal.addEventListener("abort", () => {

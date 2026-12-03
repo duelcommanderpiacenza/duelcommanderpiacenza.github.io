@@ -3485,6 +3485,19 @@ html:not(.nav-mobile) .pl-pc:hover .pc-frame {
   --trend: #ff6b6e;
 }
 
+/* Off-screen cards skipped — not styled, laid out or painted until near the
+   screen (content-visibility: auto; user, 2026-12-03: scrolling lagged just
+   after the list appeared — measured, a 4× slowed CPU: one ~370 ms task on
+   showing Giocatori, ~250 ms of it laying out all 58 cards, ~200 ms more of
+   style). On the part with a fixed shape (aspect-ratio — Giocatori's card
+   surface, Comandanti's card): a skipped card keeps its exact size, so the
+   page's height and the phones' stack don't change; not on the frame round
+   it, whose shadow the paint containment would clip. */
+.cmd-card,
+.pl-pc .pc-surface {
+  content-visibility: auto;
+}
+
 /* Its placeholder: the card's 2:1 (Comandanti's are 16:10). */
 .sk-page.is-players .sk-cmd-cards .sk {
   aspect-ratio: 2 / 1;
