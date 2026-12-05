@@ -269,6 +269,8 @@
     "Il tuo risultato peggiore viene scartato: una giornata storta non ti toglie dalla corsa.": "Your worst result is dropped: one bad day doesn't knock you out of the race.",
     "Vinci tutti i match dell’evento.": "Win every match of the event.",
     "Invia lista": "Send list",
+    // js/me-highlight.js: the signed-in player's own pill / card corner.
+    "Tu": "You",
     "Invia la tua decklist agli eventi": "Send your decklist to events",
     "A chi gioca tutti gli eventi, a lega conclusa.": "To everyone who plays every event, once the league is over.",
     "Imbattuto": "Unbeaten",

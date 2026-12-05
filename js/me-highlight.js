@@ -20,11 +20,11 @@ import { sb } from "./supabase-client.js";
 // giocatore →"), and the stat cards (.rival-card — commander.html's
 // "Portabandiera": the pill would land after the card, beside it in their row —
 // user). A badge holder (badges.html) is marked but gets no pill — it's a
-// pill already; nor does Giocatori's player card (.pl-pc, js/players-page.js:
-// the whole card is the link, so the pill landed after it, outside the card,
-// in the grid — user, 2026-12-03).
+// pill already. Giocatori's player card (.pl-pc, js/players-page.js — the
+// whole card the link: a pill after it landed outside the card, in the grid)
+// gets a red corner instead, "Tu" in it (.me-corner; user, 2026-12-05).
 const SKIP = ".site-search, .btn-primary, .btn-secondary, .rival-card";
-const NO_PILL = ".badge-holder, .pl-pc";
+const NO_PILL = ".badge-holder";
 
 const NOT_LINKED_FOR = 60 * 60 * 1000;
 const storeKey = (userId) => `mePlayer:${userId}`;
@@ -74,6 +74,10 @@ function markLinks(root, playerId) {
     if (link.matches(".history-item")) {
       link.querySelector(".history-name")?.insertAdjacentHTML("afterend", ' <span class="me-pill">Tu</span>');
       link.classList.add("is-me-row");
+      continue;
+    }
+    if (link.matches(".pl-pc")) {
+      link.querySelector(".pc-surface")?.insertAdjacentHTML("beforeend", '<span class="me-corner"><span>Tu</span></span>');
       continue;
     }
     if (!link.matches(NO_PILL)) link.insertAdjacentHTML("afterend", ' <span class="me-pill">Tu</span>');

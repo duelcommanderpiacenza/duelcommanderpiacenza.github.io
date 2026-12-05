@@ -3498,6 +3498,37 @@ html:not(.nav-mobile) .pl-pc:hover .pc-frame {
   content-visibility: auto;
 }
 
+/* "Tu" on the signed-in player's own card (js/me-highlight.js — user,
+   2026-12-05): a red triangle in its top-right corner (free: the badges are
+   top left), the word along its diagonal, sized with the card (cqw); inside
+   the surface, whose rounded corner trims it. */
+.me-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  width: 15cqw;
+  height: 15cqw;
+  border-top-right-radius: inherit;
+  background: var(--brand-red);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  pointer-events: none;
+}
+
+.me-corner > span {
+  position: absolute;
+  top: 32%;
+  left: 66%;
+  color: #fff;
+  font-size: 3.1cqw;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: translate(-50%, -50%) rotate(45deg);
+  white-space: nowrap;
+}
+
 /* Its placeholder: the card's 2:1 (Comandanti's are 16:10). */
 .sk-page.is-players .sk-cmd-cards .sk {
   aspect-ratio: 2 / 1;
