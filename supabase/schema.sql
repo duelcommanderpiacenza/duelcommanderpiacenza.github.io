@@ -445,6 +445,32 @@ $$;
 
 grant execute on function league_event_count(uuid) to anon, authenticated;
 
+-- The events whose day has passed but that the admin hasn't closed yet, for
+-- the Bacheca's timeline ("Risultati in arrivo", "Invia lista" — migration
+-- 051): events_public_read hides them from visitors, so this hands out only
+-- name, date, time, online or not and the league's name — never entries,
+-- matches or results. External events left out; "today" is Rome's.
+create or replace function pending_events()
+returns table (
+  id uuid,
+  name text,
+  event_date date,
+  start_time time,
+  is_online boolean,
+  league_name text
+)
+language sql stable security definer set search_path = public as $$
+  select e.id, e.name, e.event_date, e.start_time, e.is_online, l.name
+  from events e
+  left join leagues l on l.id = e.league_id
+  where e.is_open
+    and not e.is_external
+    and e.event_date < (now() at time zone 'Europe/Rome')::date
+  order by e.event_date, e.start_time nulls last, e.id;
+$$;
+
+grant execute on function pending_events() to anon, authenticated;
+
 -- Cached final standings of every closed event, one row per player per
 -- event — a pure derived cache like player_badges_auto: recomputed from the
 -- matches (js/leaderboard.js's computeEventLeaderboard, same tiebreakers as

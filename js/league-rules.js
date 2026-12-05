@@ -21,7 +21,10 @@ const LADDER = [
   ["dal 9°", 5],
 ];
 const BONUSES = [
-  ["+2", "Imbattuto", "Chiudi l’evento senza sconfitte."],
+  // All the event's matches won — a draw isn't enough (js/leaderboard.js
+  // `undefeated`: Swiss rounds only, a bye a win; user, 2026-12-05: "senza
+  // sconfitte" read as if a draw kept it).
+  ["+2", "Imbattuto", "Vinci tutti i match dell’evento."],
   ["−1", "Il peggiore non conta", "Il tuo risultato peggiore viene scartato: una giornata storta non ti toglie dalla corsa."],
   ["+5", "Presenza completa", "A chi gioca tutti gli eventi, a lega conclusa."],
 ];

@@ -1038,6 +1038,13 @@ export function mount({ signal = new AbortController().signal } = {}) {
     renderCard(savedValues());
     renderPublicSwitch();
     show("signed-in");
+    // From the Bacheca's "Invia lista" (js/home.js): the Decklist tab — if
+    // there is one (an account linked to its player); signed out, the
+    // sign-in comes first and then this.
+    if (window.location.hash === "#decklist" && !decklistCard.hidden) {
+      tabChosen = true;
+      selectTab("profile-decklist");
+    }
     await loadAchievements(achievementsRequest);
     // From the "Obiettivo sbloccato" bar (js/achievement-toast.js): its tab.
     if (window.location.hash === "#obiettivi" && !achievementsCard.hidden) {

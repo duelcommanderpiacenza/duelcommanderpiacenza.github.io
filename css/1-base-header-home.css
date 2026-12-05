@@ -3620,6 +3620,57 @@ html.app-header .home-head-icon {
   font-size: 1.45rem;
 }
 
+/* "Invia lista" (js/home.js — since 2026-12-05): on an event a decklist can
+   be sent for, before its weekday and time (an upcoming one) or alone (one
+   played, not closed yet); "Liste"'s pill (.results-menu-btn above) — a
+   class of its own: that one opens the "Liste" menu on a click. */
+.home-ev-side {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-ev-send {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--brand-red-deep);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.home-ev-send svg {
+  width: 14px;
+  height: 14px;
+}
+
+.home-ev-send:hover {
+  border-color: var(--hairline-hover);
+  background: #fff7f4;
+  color: var(--brand-red-deep);
+  text-decoration: none;
+}
+
+:root[data-theme="dark"] .home-ev-send {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: color-mix(in srgb, var(--brand-red) 55%, #fff);
+}
+
+:root[data-theme="dark"] .home-ev-send:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
 /* "Liste" in the kind's colour (ours keeps .results-menu-btn's red):
    darkened to read on its white, lightened on the dark theme. */
 .home-ev .results-menu-btn {

@@ -43,6 +43,16 @@ const TOP_COMMANDERS_WINDOW_MONTHS = 3;
 const CHART_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"];
 const OTHER_COLOR = "#9a9a94";
 
+// The decklist (account.html's Decklist tab's icon — the same meaning).
+const DECKLIST_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="13" height="17" rx="2"></rect><path d="M4 7v12a2 2 0 0 0 2 2h9"></path><path d="M11 8h5M11 12h5M11 16h3"></path></svg>';
+
+// "Invia lista" (since 2026-12-05, user): to the Profilo's Decklist tab
+// (account.html#decklist — signed out, its sign-in first).
+// Its own class, "Liste"'s look (css/1): .results-menu-btn would make
+// js/results-link.js open an (empty) menu on it instead of the link.
+const SEND_LIST_HTML = `<a class="home-ev-send" href="account.html#decklist">${DECKLIST_ICON}<span>Invia lista</span></a>`;
+
 const LIST_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="9" y1="6" x2="20" y2="6"></line><line x1="9" y1="12" x2="20" y2="12"></line><line x1="9" y1="18" x2="20" y2="18"></line><circle cx="4.5" cy="6" r="1"></circle><circle cx="4.5" cy="12" r="1"></circle><circle cx="4.5" cy="18" r="1"></circle></svg>';
 
@@ -65,21 +75,36 @@ function placeHtml(ev) {
   return ev.location ? `${escapeHtml(ev.location)}${venue ? ` - ${venue}` : ""}` : venue || "Evento esterno";
 }
 
-function timelineItemHtml(ev, state, today) {
-  const place = ev.is_external
-    ? placeHtml(ev)
-    : ev.league
-      ? escapeHtml(ev.league.name)
-      : ev.is_online
-        ? "Online · endstep"
-        : "Evento";
+// `canSend`: a decklist can be sent for it — "Invia lista" on its right
+// (before the weekday and time, for an upcoming one). A pending one (its day
+// passed, not closed yet — migration 051's pending_events(): `league_name`,
+// no embed): "Risultati in arrivo" under its name, not a link (its page
+// isn't public until it's closed).
+function timelineItemHtml(ev, state, today, canSend = false) {
+  const league = ev.league?.name ?? ev.league_name;
+  const place =
+    state === "pending"
+      ? "Risultati in arrivo"
+      : ev.is_external
+        ? placeHtml(ev)
+        : league
+          ? escapeHtml(league)
+          : ev.is_online
+            ? "Online · endstep"
+            : "Evento";
   // Played: "Liste" (its Moxfield / mtgtop8 / endstep links in a menu).
-  const side = state === "played" ? nestedResultsMenu(ev.results_url, ev.decklists_url, ev.endstep_url) : whenHtml(ev, today);
+  const when = state === "pending" ? "" : whenHtml(ev, today);
+  const side =
+    state === "played"
+      ? nestedResultsMenu(ev.results_url, ev.decklists_url, ev.endstep_url)
+      : canSend
+        ? `<span class="home-ev-side">${SEND_LIST_HTML}${when}</span>`
+        : when;
   return timelineRowHtml({
     state,
     kind: eventKind(ev),
     date: eventDate(ev),
-    title: escapeHtml(ev.name || ev.league?.name || "Evento"),
+    title: escapeHtml(ev.name || league || "Evento"),
     place,
     side,
     href: state === "played" && !ev.is_external ? `event.html?id=${ev.id}` : "",
@@ -102,13 +127,15 @@ const upcomingEvents = () => once("upcoming", () => live(timelineUpcoming()));
 const allEvents = () => once("events", () => live(timelineEvents()));
 // Never fatal: the timeline just shows ours.
 const externalEvents = () => once("external", () => Events.listExternal().catch((err) => (console.error(err), [])));
+// Nor this (none without migration 051).
+const pendingEvents = () => once("pending", () => Events.listPending().catch((err) => (console.error(err), [])));
 const openLeague = () => once("openLeague", () => Leagues.getOpen());
 const leagueStandings = (league) => once(`standings:${league.id}`, () => loadLeagueStandings(league));
 
 // The latest played events, then the upcoming ones — in time order.
 async function renderTimeline(el, signal) {
   try {
-    const [upcoming, all, external] = await Promise.all([timelineUpcoming(), timelineEvents(), externalEvents()]);
+    const [upcoming, all, external, pendingRows] = await Promise.all([timelineUpcoming(), timelineEvents(), externalEvents(), pendingEvents()]);
     // External events (played somewhere else) among ours by date: only from
     // today to EXTERNAL_EVENTS_DAYS ahead (a past one is deleted the night
     // after its day — migration 030 — and hidden here from midnight).
@@ -130,12 +157,30 @@ async function renderTimeline(el, signal) {
           when(a).localeCompare(when(b)),
       )
       .slice(0, UPCOMING_EVENTS_COUNT);
-    // Only the closed (published) ones, the latest first.
-    const played = all
-      .filter((ev) => !ev.is_open)
+    // The past ones: the closed (published) ones and those played but not
+    // closed yet (since 2026-12-05, user — RLS hides them: pending_events();
+    // not one already among the upcoming, just past Rome's midnight) — the
+    // latest LATEST_EVENTS_COUNT of them together, so the timeline keeps its
+    // length (user: 2 past, the rest upcoming).
+    const upcomingIds = new Set(upcoming.map((ev) => ev.id));
+    const pending = pendingRows
+      .filter((ev) => ev.event_date < today && !upcomingIds.has(ev.id))
+      .map((ev) => ({ ...ev, pending: true }));
+    const past = [...all.filter((ev) => !ev.is_open), ...pending]
       .sort((a, b) => when(b).localeCompare(when(a)))
       .slice(0, LATEST_EVENTS_COUNT);
-    if (next.length === 0 && played.length === 0) {
+    // "Invia lista" where a decklist can be sent (account.html — the
+    // database's decklist_events()): the 2 next live events and the 2 latest
+    // past ones, closed or not; never online or external.
+    const liveOf = (ev) => !ev.is_external && !ev.is_online;
+    const sendable = new Set([
+      ...upcoming.filter(liveOf).slice(0, 2).map((ev) => ev.id),
+      ...[...all.filter((ev) => liveOf(ev) && !ev.is_open && ev.event_date < today), ...pending.filter(liveOf)]
+        .sort((a, b) => b.event_date.localeCompare(a.event_date))
+        .slice(0, 2)
+        .map((ev) => ev.id),
+    ]);
+    if (next.length === 0 && past.length === 0) {
       el.innerHTML = '<p class="page-empty">Nessun evento ancora.</p>';
       return;
     }
@@ -144,8 +189,8 @@ async function renderTimeline(el, signal) {
     // first). No "Oggi" row between them since 2026-11-23 (user's choice):
     // the line, red up to the next event, and the cards tell them apart.
     const items = [
-      ...played.map((ev) => timelineItemHtml(ev, "played", today)).reverse(),
-      ...next.map((ev, i) => timelineItemHtml(ev, i === 0 ? "next" : "future", today)),
+      ...past.map((ev) => (ev.pending ? timelineItemHtml(ev, "pending", today, sendable.has(ev.id)) : timelineItemHtml(ev, "played", today))).reverse(),
+      ...next.map((ev, i) => timelineItemHtml(ev, i === 0 ? "next" : "future", today, sendable.has(ev.id))),
     ];
     el.innerHTML = `<ol class="home-ev-list">${items.join("")}</ol>`;
     fitTimelineNames(el, signal);

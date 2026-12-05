@@ -460,6 +460,11 @@ export const Events = {
         .order("event_date", { ascending: true })
         .order("created_at", { ascending: true })
     ).then(assertOk),
+  // The events whose day has passed but that aren't closed yet (results to
+  // come — the Bacheca's timeline): pending_events(), migration 051, since
+  // RLS hides them; { id, name, event_date, start_time, is_online,
+  // league_name }, oldest first.
+  listPending: () => sb.rpc("pending_events").then(assertOk),
   // Every external event (the Bacheca's timeline picks the upcoming ones and
   // the past ones with a link), newest first. None without migration 026.
   listExternal: () =>
