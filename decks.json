@@ -1,5 +1,93 @@
 [
   {
+    "id": "6VOw4Q",
+    "publicId": "QkuiAcnEAn-Y4ynG0-BlGg",
+    "name": "W26 6/7 - Rank 07/24 il pane di lucamag (valevana3818)",
+    "url": "https://moxfield.com/decks/QkuiAcnEAn-Y4ynG0-BlGg",
+    "commanderName": "Satya, Aetherflux Genius",
+    "updatedAtUtc": "2026-12-06T12:10:00.937Z",
+    "createdAtUtc": "2026-12-06T12:09:56.680Z",
+    "format": "duelCommander",
+    "previewImageUrl": "https://api.scryfall.com/cards/3b964bbe-54cc-425c-9cc6-c877f82af7ba?format=image&version=art_crop"
+  },
+  {
+    "id": "jXQyAv",
+    "publicId": "m_t-ykcP4UWO0Br7dkYQ8A",
+    "name": "W26 6/7 - Rank 04/24 Indominus Rex, Alpha",
+    "url": "https://moxfield.com/decks/m_t-ykcP4UWO0Br7dkYQ8A",
+    "commanderName": "Indominus Rex, Alpha",
+    "updatedAtUtc": "2026-12-06T11:18:38.497Z",
+    "createdAtUtc": "2026-12-06T11:18:38.403Z",
+    "format": "duelCommander",
+    "previewImageUrl": "https://api.scryfall.com/cards/25e6ebfb-8f0b-44f0-a911-103ade41c6bc?format=image&version=art_crop"
+  },
+  {
+    "id": "NOwlzB",
+    "publicId": "EUuiASHYr3KJXVVUYqnNwQ",
+    "name": "W26 6/7 - Rank 06/24 Malcolm in The Middle (Kemmotar)",
+    "url": "https://moxfield.com/decks/EUuiASHYr3KJXVVUYqnNwQ",
+    "commanderName": "Malcolm, Alluring Scoundrel",
+    "updatedAtUtc": "2026-12-06T11:16:35.133Z",
+    "createdAtUtc": "2026-12-06T11:16:30.370Z",
+    "format": "duelCommander",
+    "previewImageUrl": "https://api.scryfall.com/cards/19d6834d-afa3-4747-a62d-0654f4d9729f?format=image&version=art_crop"
+  },
+  {
+    "id": "le1Dzn",
+    "publicId": "6UqiAaDmJn6d5mcMy4SxpA",
+    "name": "W26 6/7 - Rank 08/24 {DC} Nature's Wrath  (Sancho182)",
+    "url": "https://moxfield.com/decks/6UqiAaDmJn6d5mcMy4SxpA",
+    "commanderName": "Uro, Titan of Nature's Wrath",
+    "updatedAtUtc": "2026-12-06T10:38:17.477Z",
+    "createdAtUtc": "2026-12-06T10:32:52.640Z",
+    "format": "duelCommander",
+    "previewImageUrl": "https://api.scryfall.com/cards/6f3b4542-bf78-4450-a4e0-bf757445c3c3?format=image&version=art_crop"
+  },
+  {
+    "id": "KowlyK",
+    "publicId": "6UqiAfJCfnihlk6hTXJt9Q",
+    "name": "W26 6/7 - Rank 03/24 DC_Grist_survival_ v2 (mtgporchettas)",
+    "url": "https://moxfield.com/decks/6UqiAfJCfnihlk6hTXJt9Q",
+    "commanderName": "Grist, the Hunger Tide",
+    "updatedAtUtc": "2026-12-06T10:37:37.153Z",
+    "createdAtUtc": "2026-12-06T10:32:10.740Z",
+    "format": "duelCommander",
+    "previewImageUrl": "https://api.scryfall.com/cards/69af2825-18c2-4463-b6ba-42eaa070ccc1?format=image&version=art_crop"
+  },
+  {
+    "id": "DPlo7l",
+    "publicId": "7EqiAZWXA3O6kJb_-0-_Sw",
+    "name": "W26 6/7 - Rank 05/24 Land, Go. (Freak)",
+    "url": "https://moxfield.com/decks/7EqiAZWXA3O6kJb_-0-_Sw",
+    "commanderName": "Atraxa, Grand Unifier",
+    "updatedAtUtc": "2026-12-06T10:35:57.903Z",
+    "createdAtUtc": "2026-12-06T10:35:49.013Z",
+    "format": "duelCommander",
+    "previewImageUrl": "https://api.scryfall.com/cards/4a1f905f-1d55-4d02-9d24-e58070793d3f?format=image&version=art_crop"
+  },
+  {
+    "id": "bM9wrg",
+    "publicId": "60qiAVOrDXue3p2ogJKSxA",
+    "name": "W26 6/7 - Rank 02/24 Moana (solarraggio)",
+    "url": "https://moxfield.com/decks/60qiAVOrDXue3p2ogJKSxA",
+    "commanderName": "Katara, Waterbending Master",
+    "updatedAtUtc": "2026-12-06T10:34:55.220Z",
+    "createdAtUtc": "2026-12-06T10:34:48.533Z",
+    "format": "duelCommander",
+    "previewImageUrl": "https://api.scryfall.com/cards/2c348122-37e0-443b-861d-ccf2837ce7a3?format=image&version=art_crop"
+  },
+  {
+    "id": "R5wbbR",
+    "publicId": "40qiAa-eNnmd1G8_H2jGfw",
+    "name": "W26 6/7 - Rank 01/24 [DC] Tifa Lockhart 05.12.2026✨ (lord78)",
+    "url": "https://moxfield.com/decks/40qiAa-eNnmd1G8_H2jGfw",
+    "commanderName": "Tifa Lockhart",
+    "updatedAtUtc": "2026-12-06T10:29:04.600Z",
+    "createdAtUtc": "2026-12-06T10:26:01.007Z",
+    "format": "duelCommander",
+    "previewImageUrl": "https://api.scryfall.com/cards/fb781323-2746-405d-a9b2-e778c037a6e9?format=image&version=art_crop"
+  },
+  {
     "id": "R55xnv",
     "publicId": "9h_xbjDqhUyLqX5ZEs5N6w",
     "name": "W26 5/7 - Rank 07/32 Queen Marchesa",
@@ -20,93 +108,5 @@
     "createdAtUtc": "2026-11-23T09:41:53.007Z",
     "format": "duelCommander",
     "previewImageUrl": "https://api.scryfall.com/cards/1c7ac04c-8510-468b-aa6f-f249bde9ff87?format=image&version=art_crop"
-  },
-  {
-    "id": "maaMNW",
-    "publicId": "3KatX-7P2k6082uQ1UsskA",
-    "name": "W26 5/7 - Rank 02/32 Deadpool, Trading Card",
-    "url": "https://moxfield.com/decks/3KatX-7P2k6082uQ1UsskA",
-    "commanderName": "Deadpool, Trading Card",
-    "updatedAtUtc": "2026-11-23T09:45:29.723Z",
-    "createdAtUtc": "2026-11-23T09:43:22.270Z",
-    "format": "duelCommander",
-    "previewImageUrl": "https://api.scryfall.com/cards/3a14d6c5-cfd1-4860-834a-5a0dc9df0320?format=image&version=art_crop"
-  },
-  {
-    "id": "M22p9B",
-    "publicId": "MgWiAav8bn6al_mQP4xRNQ",
-    "name": "W26 5/7 - Rank 06/32 Brigid lista aggiornata (stantuffodado88)",
-    "url": "https://moxfield.com/decks/MgWiAav8bn6al_mQP4xRNQ",
-    "commanderName": "Brigid, Clachan's Heart // Brigid, Doun's Mind",
-    "updatedAtUtc": "2026-11-23T06:49:42.187Z",
-    "createdAtUtc": "2026-11-22T21:39:17.290Z",
-    "format": "duelCommander",
-    "previewImageUrl": "https://api.scryfall.com/cards/cb7d5bbb-4f68-4e38-8bb0-a95af21b24c8?format=image&version=art_crop"
-  },
-  {
-    "id": "JzzvdB",
-    "publicId": "NwWiAbgpQ3SDY3OnLWAdzw",
-    "name": "W26 5/7 - Rank 05/32  [DC] Light-Paws v19.6 (lex_luthor)",
-    "url": "https://moxfield.com/decks/NwWiAbgpQ3SDY3OnLWAdzw",
-    "commanderName": "Light-Paws, Emperor's Voice",
-    "updatedAtUtc": "2026-11-23T06:49:07.930Z",
-    "createdAtUtc": "2026-11-22T21:43:50.970Z",
-    "format": "duelCommander",
-    "previewImageUrl": "https://api.scryfall.com/cards/39555a72-a57b-45ee-9222-ce3b9e8de126?format=image&version=art_crop"
-  },
-  {
-    "id": "xQQ6nJ",
-    "publicId": "JgeiAZyIL3yRW9rUrrSNSQ",
-    "name": "W26 5/7 - Rank 04/32 Deadpool (Akuma86)",
-    "url": "https://moxfield.com/decks/JgeiAZyIL3yRW9rUrrSNSQ",
-    "commanderName": "Deadpool, Trading Card",
-    "updatedAtUtc": "2026-11-23T06:48:47.450Z",
-    "createdAtUtc": "2026-11-23T06:44:55.580Z",
-    "format": "duelCommander",
-    "previewImageUrl": "https://api.scryfall.com/cards/3a14d6c5-cfd1-4860-834a-5a0dc9df0320?format=image&version=art_crop"
-  },
-  {
-    "id": "M22dWw",
-    "publicId": "JQeiAXDmjnqYoITC_3aIZQ",
-    "name": "W26 5/7 - Rank 03/32 Tasigur 13/09/2026 (OvettoKiller)",
-    "url": "https://moxfield.com/decks/JQeiAXDmjnqYoITC_3aIZQ",
-    "commanderName": "Tasigur, the Golden Fang",
-    "updatedAtUtc": "2026-11-23T06:48:35.597Z",
-    "createdAtUtc": "2026-11-23T06:44:14.063Z",
-    "format": "duelCommander",
-    "previewImageUrl": "https://api.scryfall.com/cards/095b6fd9-d0e5-4026-895a-851a462cbf90?format=image&version=art_crop"
-  },
-  {
-    "id": "leeJ6o",
-    "publicId": "JQeiARUekX67O72eLIdjcA",
-    "name": "W26 5/7 - Rank 01/32 Aang,Bald Savior (Rasiel)",
-    "url": "https://moxfield.com/decks/JQeiARUekX67O72eLIdjcA",
-    "commanderName": "Aang, Swift Savior // Aang and La, Ocean's Fury",
-    "updatedAtUtc": "2026-11-23T06:48:18.033Z",
-    "createdAtUtc": "2026-11-23T06:43:22.773Z",
-    "format": "duelCommander",
-    "previewImageUrl": "https://api.scryfall.com/cards/de89fec4-f5c8-4513-8504-ac9bafb44054?format=image&version=art_crop"
-  },
-  {
-    "id": "M2O7wK",
-    "publicId": "c7qhAdtzp3iTI48XQg_Dnw",
-    "name": "W26 4/7 - Rank 07/24 Aragorn Flash (Marinels)",
-    "url": "https://moxfield.com/decks/c7qhAdtzp3iTI48XQg_Dnw",
-    "commanderName": "Aragorn, King of Gondor",
-    "updatedAtUtc": "2026-11-08T09:18:43.130Z",
-    "createdAtUtc": "2026-11-08T09:18:10.907Z",
-    "format": "duelCommander",
-    "previewImageUrl": "https://api.scryfall.com/cards/1c7ac04c-8510-468b-aa6f-f249bde9ff87?format=image&version=art_crop"
-  },
-  {
-    "id": "yQ1bRo",
-    "publicId": "RbqhAeiVK3muABzVT4mX5g",
-    "name": "W26 4/7 - Rank 08/24 Glarb (Gibbonz33)",
-    "url": "https://moxfield.com/decks/RbqhAeiVK3muABzVT4mX5g",
-    "commanderName": "Glarb, Calamity's Augur",
-    "updatedAtUtc": "2026-11-08T08:57:13.703Z",
-    "createdAtUtc": "2026-11-08T08:28:04.967Z",
-    "format": "duelCommander",
-    "previewImageUrl": "https://api.scryfall.com/cards/ffc70b2d-5a3a-49ea-97db-175a62248302?format=image&version=art_crop"
   }
 ]
