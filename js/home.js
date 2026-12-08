@@ -169,15 +169,17 @@ async function renderTimeline(el, signal) {
     const past = [...all.filter((ev) => !ev.is_open), ...pending]
       .sort((a, b) => when(b).localeCompare(when(a)))
       .slice(0, LATEST_EVENTS_COUNT);
-    // "Invia lista" where a decklist can be sent (account.html — the
-    // database's decklist_events()): the 2 next live events and the 2 latest
-    // past ones, closed or not; never online or external.
+    // "Invia lista" on the events the Profilo's Decklist tab offers
+    // (js/decklist-form.js setEvents — of the database's decklist_events(),
+    // only the next one and the previous one; user, 2026-12-08): the next
+    // live event and the latest past one, closed or not; never online or
+    // external.
     const liveOf = (ev) => !ev.is_external && !ev.is_online;
     const sendable = new Set([
-      ...upcoming.filter(liveOf).slice(0, 2).map((ev) => ev.id),
+      ...upcoming.filter(liveOf).slice(0, 1).map((ev) => ev.id),
       ...[...all.filter((ev) => liveOf(ev) && !ev.is_open && ev.event_date < today), ...pending.filter(liveOf)]
         .sort((a, b) => b.event_date.localeCompare(a.event_date))
-        .slice(0, 2)
+        .slice(0, 1)
         .map((ev) => ev.id),
     ]);
     if (next.length === 0 && past.length === 0) {
