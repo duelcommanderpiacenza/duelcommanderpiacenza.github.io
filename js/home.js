@@ -240,7 +240,9 @@ async function loadLeagueStandings(league) {
   const scheduledEvents = count ?? leagueEvents.length;
   return {
     league,
-    standings: computeLeaguePoints(eventsData, { scheduledEvents }),
+    // Between leagues (the latest one closed): its final standings, the
+    // full-attendance bonus included — as league.html's.
+    standings: computeLeaguePoints(eventsData, { leagueClosed: !league.is_open, scheduledEvents }),
     // Each player's place before the league's latest event (the ▲ / ▼),
     // only shown while it runs.
     before: previousLeaguePositions(eventsData, closed, { scheduledEvents }),
