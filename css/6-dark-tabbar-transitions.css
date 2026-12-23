@@ -4575,3 +4575,44 @@ html.app-header .ach-toast {
   6%, 92% { opacity: 1; }
   100% { opacity: 0; }
 }
+
+/* ---------------------------------------------------------------------------
+   Pill glide (js/pill-glide.js): while the ghost pill travels (.pg-run on the
+   switcher) the chosen item (.pg-on) has no fill of its own, and nothing
+   fades by itself.
+   --------------------------------------------------------------------------- */
+
+.pg-ghost {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.pg-run :is(.profile-tab, .where-opt, .social-chip, .nav-link, .admin-tab, .tab-bar-link, button),
+.pg-settle :is(.profile-tab, .where-opt, .social-chip, .nav-link, .admin-tab, .tab-bar-link, button),
+.pg-run :is(.tab-bar-icon, .admin-tab-icon-wrap),
+.pg-settle :is(.tab-bar-icon, .admin-tab-icon-wrap),
+.pg-run :is(.tab-bar-icon, .admin-tab-icon-wrap)::before,
+.pg-settle :is(.tab-bar-icon, .admin-tab-icon-wrap)::before {
+  transition: none !important;
+}
+
+html .pg-run .pg-on.pg-on {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html .pg-run .pg-on.pg-on :is(.tab-bar-icon, .admin-tab-icon-wrap)::before {
+  opacity: 0 !important;
+}
+
+/* The desktop bar's row is cross-faded by a page change: the old picture's
+   pill would linger where it was, so only the new, live row shows. */
+::view-transition-old(bar-tabs) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(bar-tabs) {
+  animation: none;
+}

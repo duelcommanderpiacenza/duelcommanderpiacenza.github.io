@@ -15,6 +15,7 @@ import { setupThemeToggle } from "./theme.js";
 import { setupLanguage } from "./language.js";
 import { setupHapticsToggle } from "./haptics-toggle.js";
 import { haptic } from "./haptics.js";
+import "./pill-glide.js";
 import "./chart-scrub.js";
 import { enhanceSelects } from "./custom-select.js";
 import { enhanceDateInputs } from "./custom-date.js";

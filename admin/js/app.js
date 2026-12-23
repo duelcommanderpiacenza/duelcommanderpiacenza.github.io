@@ -1,4 +1,5 @@
 import { Events } from "../../js/db.js";
+import "../../js/pill-glide.js";
 import { getSession, signIn, signOut, isAdmin, onAuthChange } from "./auth.js";
 import { setupThemeToggle } from "../../js/theme.js";
 import { eventTitle } from "../../js/ui.js";
