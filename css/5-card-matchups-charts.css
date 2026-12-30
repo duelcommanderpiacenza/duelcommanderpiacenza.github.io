@@ -3415,6 +3415,17 @@ html:not(.nav-mobile) :is(.cmd-cards, .sk-cmd-cards) {
   animation-play-state: paused !important;
 }
 
+/* The higher foil tiers still on this list (user, 2026-12-30): their frame
+   turning, rainbow drifting, glitter and sparks, on several cards at once,
+   kept a phone busy the whole time. They move on the player's own page and
+   on Profilo. (The first tier's glare is cheap, css/4: it stays.) */
+.pl-pc :is(.fx-rim-2, .fx-rim-3, .fx-rim-4) .pc-frame,
+.pl-pc :is(.fx-art-2, .fx-art-3) .pc-fx-art::before,
+.pl-pc :is(.fx-art-2, .fx-art-3) .pc-fx-art::after,
+.pl-pc .pc-fx-sparks {
+  animation: none;
+}
+
 html:not(.nav-mobile) .pl-pc .pc-frame {
   transition: transform 200ms ease;
 }

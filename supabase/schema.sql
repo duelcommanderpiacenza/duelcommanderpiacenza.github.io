@@ -1033,6 +1033,34 @@ $$;
 
 grant execute on function public_player_card(uuid) to anon, authenticated;
 
+-- Every linked player's card at once (Giocatori): public_player_card() for
+-- each. Ordered, so an unchanged answer stays the same (sw.js compares it
+-- with its stored copy). Added by migration 052.
+create or replace function public_player_cards()
+returns table (
+  player_id uuid,
+  description text,
+  fav_colors text,
+  show_avatar boolean,
+  has_picture boolean,
+  avatar_url text,
+  commander_name text,
+  card_print uuid,
+  instagram text,
+  moxfield text,
+  archidekt text,
+  endstep text
+)
+language sql stable set search_path = public as $$
+  select p.id, c.*
+  from players p
+  cross join lateral public_player_card(p.id) c
+  where p.user_id is not null
+  order by p.id;
+$$;
+
+grant execute on function public_player_cards() to anon, authenticated;
+
 -- ---------------------------------------------------------------------------
 -- Player login: a user deletes their own login account (account.html). Its
 -- profile and pending request go with it, its player is unlinked (and kept).

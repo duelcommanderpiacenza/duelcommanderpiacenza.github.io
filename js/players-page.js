@@ -151,12 +151,11 @@ export async function mount({ signal = new AbortController().signal } = {}) {
   // Each player's progress row (player_progress: the card's cosmetics, the
   // Elo — js/elo.js, the whole history), read once, whatever the filters.
   let progressByPlayer = new Map();
-  // The linked players' cards (public_player_card(), one call each), asked
-  // as soon as the players are known — alongside the stats' own requests —
-  // and waited for before the list is drawn: drawn first (redrawn when they
-  // came), a linked player showed their most played commander's art for a
-  // moment before their card's own (user, 2026-12-03). And the commanders'
-  // names (the cards' art without a card).
+  // The linked players' cards (public_player_cards(), one request), asked
+  // with the first round and waited for before the list is drawn: drawn
+  // first (redrawn when they came), a linked player showed their most played
+  // commander's art for a moment before their card's own (user, 2026-12-03).
+  // And the commanders' names (the cards' art without a card).
   let cardByPlayer = new Map();
   let cardsReady = Promise.resolve();
   let commanderName = new Map();
@@ -167,6 +166,8 @@ export async function mount({ signal = new AbortController().signal } = {}) {
   // Everything before the stats in one round: the players, the events
   // (dates; the filters' list too), the leagues, the automatic badges and
   // the Elo ratings.
+  const cardsRequest = PlayerCards.list();
+  cardsRequest.catch(() => {});
   try {
     const [players, events, leagues, autoBadges, progressRows, commanders] = await Promise.all([
       Players.list(),
@@ -191,13 +192,20 @@ export async function mount({ signal = new AbortController().signal } = {}) {
     autoBadgesByPlayer = autoBadges;
     progressByPlayer = new Map(progressRows.map((r) => [r.player_id, r]));
     commanderName = new Map(commanders.map((c) => [c.id, c.name]));
-    // The linked players' cards (never failing: a card not read is just
-    // none — the most played commander's art).
-    cardsReady = Promise.all(
-      players.filter((p) => p.user_id).map((p) => PlayerCards.get(p.id).then((card) => [p.id, card], () => [p.id, null]))
-    ).then((cards) => {
-      cardByPlayer = new Map(cards.filter(([, card]) => card));
-    });
+    // Never failing: a card not read is just none (the most played
+    // commander's art). Without the one-request function (a database still
+    // before migration 052): one call per linked player.
+    cardsReady = cardsRequest
+      .then(
+        (rows) => rows.map((card) => [card.player_id, card]),
+        () =>
+          Promise.all(
+            players.filter((p) => p.user_id).map((p) => PlayerCards.get(p.id).then((card) => [p.id, card], () => [p.id, null]))
+          )
+      )
+      .then((cards) => {
+        cardByPlayer = new Map(cards.filter(([, card]) => card));
+      });
     eventDateById = new Map(events.map((e) => [e.id, e.event_date]));
     // The Dove bar only when there are both live and online events.
     where.setEvents(events);

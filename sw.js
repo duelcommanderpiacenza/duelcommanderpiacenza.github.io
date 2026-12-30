@@ -35,13 +35,15 @@ const MAX_IMAGES = 300;
 // list of the same address differ). Never stored (ALWAYS_FRESH): the
 // personal tables (always current, and nothing private kept on the device)
 // and the announcements (the header's bell — outside the page a redraw
-// redoes, so a new one must come in at once); nor functions (rpc), anything
-// not a GET (writes, HEAD counts) or the admin's requests (it must always
-// see the database as it is). A pull to refresh (js/pull-refresh.js, a
+// redoes, so a new one must come in at once); nor functions (rpc) other
+// than CACHED_RPC's (public reads asked as a GET), anything not a GET
+// (writes, HEAD counts) or the admin's requests (it must always see the
+// database as it is). A pull to refresh (js/pull-refresh.js, a
 // "fresh-data" message) takes the network first for a few seconds.
 const DATA_CACHE = "supabase-data-v1";
 const MAX_DATA = 400;
 const ALWAYS_FRESH = ["profiles", "user_settings", "decklist_submissions", "player_claims", "user_activity", "admins", "announcements"];
+const CACHED_RPC = ["public_player_cards"];
 const FRESH_FOR = 5000;
 const freshUntil = new Map(); // client id -> time
 
@@ -74,8 +76,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (event.request.method === "GET" && url.hostname.endsWith(".supabase.co") && url.pathname.startsWith("/rest/v1/")) {
-    const table = url.pathname.slice("/rest/v1/".length).split("/")[0];
-    if (table !== "rpc" && !ALWAYS_FRESH.includes(table)) {
+    const [table, fn] = url.pathname.slice("/rest/v1/".length).split("/");
+    if (table === "rpc" ? CACHED_RPC.includes(fn) : !ALWAYS_FRESH.includes(table)) {
       event.respondWith(staleWhileRevalidate(event));
       return;
     }

@@ -226,6 +226,10 @@ export const PlayerCards = {
       .rpc("public_player_card", { p_player_id: playerId })
       .then(assertOk)
       .then((rows) => rows?.[0] ?? null),
+  // Every linked player's card, each with its player_id (migration 052,
+  // Giocatori). A GET, so sw.js answers it from the last visit's copy like
+  // the tables.
+  list: () => sb.rpc("public_player_cards", {}, { get: true }).then(assertOk),
 };
 
 // Decklists sent by email (account.html): events() — the ones a decklist

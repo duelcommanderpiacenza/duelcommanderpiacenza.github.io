@@ -2070,25 +2070,35 @@ html.nav-mobile .player-card.is-editing .pc-art-space {
 }
 
 /* 25 vittorie: a light foil sheen — soft rainbow wash + a glare band
-   sweeping across, then a pause. */
+   sweeping across, then a pause. The band is a layer of its own (::after,
+   three times the card each way) slid with transform, which only the
+   graphics card redoes each frame: moved as a background-position, the
+   card was repainted every frame and a list of them never rested
+   (Giocatori on a phone, 2026-12-30). */
 .fx-art-1 .pc-fx-art {
-  background:
-    linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.45) 48%, transparent 60%),
-    linear-gradient(125deg, rgba(255, 0, 132, 0.35), rgba(255, 196, 0, 0.3), rgba(0, 255, 170, 0.3), rgba(0, 170, 255, 0.35), rgba(190, 0, 255, 0.3));
-  background-size: 300% 300%, 100% 100%;
-  background-repeat: no-repeat;
-  background-position: 100% 100%, 0 0;
+  background: linear-gradient(125deg, rgba(255, 0, 132, 0.35), rgba(255, 196, 0, 0.3), rgba(0, 255, 170, 0.3), rgba(0, 170, 255, 0.35), rgba(190, 0, 255, 0.3));
   mix-blend-mode: overlay;
+}
+
+.fx-art-1 .pc-fx-art::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300%;
+  height: 300%;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.45) 48%, transparent 60%);
+  transform: translate(-66.6667%, -66.6667%);
   animation: pc-fx-glare 5s ease-in-out infinite;
 }
 
 @keyframes pc-fx-glare {
   0% {
-    background-position: 100% 100%, 0 0;
+    transform: translate(-66.6667%, -66.6667%);
   }
   55%,
   100% {
-    background-position: 0% 0%, 0 0;
+    transform: translate(0, 0);
   }
 }
 
